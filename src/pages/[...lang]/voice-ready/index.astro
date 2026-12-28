@@ -1,0 +1,240 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import AppearanceSwitch from '../../../components/AppearanceSwitch.astro';
+import MicrophoneTurn from '../../../components/MicrophoneTurn.astro';
+import VoiceDemo from '../../../components/VoiceDemo.astro';
+import VoiceWindow from '../../../components/VoiceWindow.astro';
+import { languagePaths, localize } from '../../../i18n/index.js';
+
+export function getStaticPaths() {
+  return languagePaths();
+}
+
+const { t, links } = localize(Astro.url);
+
+// The clean bars again, one by one (x, top, length): these grow, then give way to the finished drawing.
+const cleanBars = [[200, 74, 2], [216, 66, 18], [232, 40, 70], [248, 14, 122], [264, 30, 90], [280, 62, 26], [296, 74, 2], [312, 60, 30], [328, 22, 106], [344, 8, 134], [360, 38, 74], [376, 68, 14], [392, 74, 2], [408, 52, 46], [424, 26, 98], [440, 46, 58], [456, 68, 14], [472, 74, 2]];
+---
+<Layout title={t.voice.title} description={t.voice.description} socialImage="/images/social/voice-ready.png" darkNav>
+  <main>
+    <section class="Hero">
+      <div class="Hero-text">
+        <img class="Hero-icon" src="/images/voice-ready-icon.png" alt="" />
+        <p class="Hero-name">Voice Ready</p>
+        <h1>{t.voice.heading[0]}<br />{t.voice.heading[1]}</h1>
+        <div class="Actions Hero-actions">
+          <a class="Button Button--white" href={links.getVoiceReady} data-version="full" data-goatcounter-click="voice-ready-full-overview-hero">{t.buy}</a>
+          <a class="TextLink TextLink--white" href="#demo" data-goatcounter-click="voice-ready-demo-overview-hero">{t.voice.tryFree}</a>
+        </div>
+      </div>
+      <VoiceDemo />
+    </section>
+
+    <section class="Native">
+      <div class="Wrap">
+        <h2 class="Heading Reveal">{t.voice.nativeHeading}</h2>
+        <p class="Lede Native-lede Reveal" style="--delay: 0.1s">{t.voice.nativeText}</p>
+        <div class="Native-windows">
+          <div class="Native-mac Reveal"><VoiceWindow system="mac" /><h3>Mac</h3></div>
+          <div class="Native-pc Reveal"><VoiceWindow system="windows" /><h3>Windows</h3></div>
+        </div>
+        <div class="Native-switch Reveal"><AppearanceSwitch /></div>
+      </div>
+    </section>
+
+    <section class="Features">
+      <div class="Wrap">
+        <h2 class="Heading Reveal">{t.voice.featuresHeading}</h2>
+        <div class="CardGrid">
+          <div class="Card Feature Reveal">
+            <div><h3>{t.voice.noise[0]}</h3><p>{t.voice.noise[1]}</p></div>
+            <svg class="Noise" viewBox="0 0 480 150" aria-hidden="true" stroke-width="7" stroke-linecap="round"><path d="M8 58v34M24 44v62M40 64v22M56 40v70M72 56v38M88 48v54M104 62v26M120 42v66M136 58v34M152 50v50M168 60v30M184 46v58" stroke="#bdbdbd"></path><path class="Noise-clean" d="M200 74v2M216 66v18M232 40v70M248 14v122M264 30v90M280 62v26M296 74v2M312 60v30M328 22v106M344 8v134M360 38v74M376 68v14M392 74v2M408 52v46M424 26v98M440 46v58M456 68v14M472 74v2" stroke="#f0541e"></path><g class="Noise-bars" stroke="#f0541e">{cleanBars.map(([x, y, length], i) => <path style={`--i: ${i}`} d={`M${x} ${y}v${length}`}></path>)}</g></svg>
+          </div>
+          <div class="Card Feature Reveal">
+            <div><h3>{t.voice.even[0]}</h3><p>{t.voice.even[1]}</p></div>
+            <svg viewBox="0 0 480 150" aria-hidden="true" fill="none" stroke-width="7" stroke-linecap="round"><path d="M6 110C40 110 50 128 84 128S130 16 166 16s44 116 82 116 48-104 86-104 42 92 78 92 34-46 62-46" stroke="#cfcfcf"></path><path d="M6 78c34 0 44 10 78 10s46-24 82-24 44 22 82 22 48-22 86-22 42 18 78 18 34-8 62-8" stroke="#e0327a" id="even-line"></path></svg>
+          </div>
+          <div class="Card Feature Reveal">
+            <div><h3>{t.voice.tone[0]}</h3><p>{t.voice.tone[1]}</p></div>
+            {/* These are the names the app itself uses, so they stay in English. */}
+            <div class="Tones">
+              <span style="background: #12c2c2; color: #062a2b">Clarity</span>
+              <span style="background: #ffb21a; color: #332100">Warm</span>
+              <span style="background: #6f3fd6; color: #fff">Broadcast</span>
+            </div>
+          </div>
+          <div class="Card Feature Reveal">
+            <div><h3>{t.voice.volume[0]}</h3><p>{t.voice.volume[1]}</p></div>
+            <div class="Volumes"><span style="color: #3d7bf0">Podcast</span><span style="color: #e02f2f">YouTube</span><span style="color: #0a8a5c">Broadcast</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="Private">
+      <div class="Private-inner">
+        <MicrophoneTurn />
+        <div class="Private-text">
+          <h2>{t.voice.privateHeading[0]}<br />{t.voice.privateHeading[1]}</h2>
+          <p class="Lede">{t.voice.privateText}</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="Pricing" id="demo">
+      <div class="Wrap">
+        <h2 class="Heading Reveal">{t.voice.pricingHeading}</h2>
+        <div class="CardGrid">
+          <div class="Card Plan Reveal">
+            <img src="/images/voice-ready-demo-icon.png" alt="" />
+            <h3>{t.demo}</h3>
+            <p class="Plan-price">{t.free}</p>
+            <p class="Plan-line">{t.voice.demoLine}</p>
+            <a class="Button Button--grey Plan-button" href={links.getVoiceReady} data-version="demo" data-goatcounter-click="voice-ready-demo-overview-footer">{t.voice.getDemo}</a>
+          </div>
+          <div class="Card Card--dark Plan Reveal" style="--delay: 0.12s">
+            <img src="/images/voice-ready-icon.png" alt="" />
+            <h3>{t.fullApp}</h3>
+            <p class="Plan-price">{t.price}</p>
+            <p class="Plan-line">{t.voice.fullLine}</p>
+            <a class="Button Button--white Plan-button" href={links.getVoiceReady} data-version="full" data-goatcounter-click="voice-ready-full-overview-footer">{t.buy}</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</Layout>
+
+<style>
+  .Wrap { max-width: 1152px; margin: 0 auto; }
+  .Lede { margin: 0; font-size: clamp(19px, 1.7vw, 24px); line-height: 1.35; letter-spacing: -0.015em; }
+
+  .Hero { position: relative; overflow: hidden; overflow: clip; margin-top: -2px; padding: clamp(40px, 5vw, 72px) 24px clamp(64px, 7vw, 104px); background: #1d1f25; color: #fff; }
+  .Hero-text { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .Hero-icon { width: 88px; height: 88px; }
+  .Hero-name { margin: 18px 0 0; font-size: 21px; font-weight: 600; letter-spacing: -0.02em; }
+  .Hero h1 { margin: 14px 0 0; font-size: clamp(48px, 9vw, 132px); line-height: 0.95; letter-spacing: -0.055em; font-weight: 600; }
+  /* Longer words: keeps the headline on two lines on phones. */
+  @media (max-width: 520px) { .Hero h1:is(:lang(de), :lang(bg)) { font-size: clamp(32px, 10.4vw, 48px); } }
+  .Hero-actions { justify-content: center; margin-top: 34px; }
+
+  .Native { overflow: hidden; overflow: clip; padding: clamp(72px, 8vw, 120px) 24px clamp(40px, 4.5vw, 68px); background: #f4f4f4; }
+  .Native-lede { max-width: 27em; margin-top: 20px; color: #555; }
+  .Native-windows { display: flex; flex-wrap: wrap; gap: 48px 32px; margin-top: clamp(40px, 5vw, 72px); }
+  .Native-mac { flex: 1.155 1 min(433px, 100%); min-width: 0; }
+  .Native-pc { flex: 1.291 1 min(484px, 100%); min-width: 0; }
+  .Native h3 { margin: 30px 0 0; font-size: 21px; font-weight: 600; letter-spacing: -0.02em; text-align: center; }
+  .Native-switch { margin-top: clamp(20px, 2.6vw, 36px); }
+
+  .Features { padding: clamp(72px, 8vw, 120px) 24px; }
+  .Feature { justify-content: space-between; gap: 40px; }
+  .Feature h3 { margin: 0; font-size: 28px; line-height: 1.15; font-weight: 600; letter-spacing: -0.03em; }
+  .Feature p { margin: 10px 0 0; color: #555; font-size: 18px; line-height: 1.4; }
+  .Feature svg { display: block; width: 100%; }
+  .Noise-bars { display: none; }
+  .Tones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; font-size: clamp(13px, 3.4vw, 16px); font-weight: 600; }
+  .Tones span { display: flex; align-items: flex-end; box-sizing: border-box; height: 122px; padding: 12px 9px; border-radius: 16px; }
+  .Volumes { display: flex; flex-direction: column; gap: 6px; font-size: clamp(26px, 2.8vw, 38px); line-height: 1.08; font-weight: 600; letter-spacing: -0.04em; }
+
+  /* No space above: the microphone hangs from the top edge. */
+  .Private { padding: 0 24px clamp(88px, 10vw, 160px); background: #1d1f25; color: #fff; }
+  .Private-inner { display: grid; gap: clamp(48px, 7vw, 104px); max-width: 1320px; margin: 0 auto; }
+  @media (min-width: 900px) {
+    .Private-inner { grid-template-columns: minmax(0, 11fr) minmax(0, 10fr); align-items: center; }
+    .Private-text { padding-top: clamp(88px, 10vw, 160px); }
+  }
+  .Private h2 { margin: 0; font-size: clamp(38px, 5.2vw, 76px); line-height: 1; letter-spacing: -0.045em; font-weight: 600; }
+  .Private .Lede { max-width: 20em; margin-top: 24px; color: #c4c5ca; }
+
+  .Pricing { padding: clamp(80px, 9vw, 136px) 24px; }
+  .Plan { align-items: flex-start; }
+  .Plan img { width: 76px; height: 76px; margin: 0 0 22px -5px; }
+  .Plan h3 { margin: 0; font-size: 21px; font-weight: 600; letter-spacing: -0.02em; }
+  .Plan-price { margin: 8px 0 0; font-size: clamp(38px, 4vw, 56px); line-height: 1.05; font-weight: 600; letter-spacing: -0.045em; }
+  .Plan-line { margin: 14px 0 32px; color: #555; font-size: 18px; line-height: 1.4; }
+  .Card--dark .Plan-line { color: #c2c2c4; }
+  .Plan-button { margin-top: auto; }
+
+  /* Scroll animations. Text only fades and slides, never scales, which would make it shimmer. */
+  @media screen {
+    @supports (animation-timeline: view()) {
+      :global(.has-motion) .Hero-text { animation: Hero-leave linear both; animation-timeline: view(); animation-range: exit 10% exit 95%; }
+    }
+
+    :global(.has-motion) .Reveal { opacity: 0; transform: translate(var(--from-x, 0), var(--from-y, 36px)); will-change: opacity, transform; }
+    :global(.has-motion) .Reveal.is-shown {
+      opacity: 1;
+      transform: none;
+      transition: opacity 0.9s ease-out var(--delay, 0s), transform 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) var(--delay, 0s);
+    }
+    :global(.has-motion) .Reveal.is-settled { will-change: auto; }
+
+    /* The two windows glide in from their own sides and meet. */
+    .Native-mac, .Native-pc { --from-y: 48px; }
+    @media (min-width: 1000px) {
+      .Native-mac { --from-x: -56px; --from-y: 24px; }
+      .Native-pc { --from-x: 56px; --from-y: 24px; }
+    }
+    .Native-switch { --from-y: 16px; --delay: 0.35s; }
+
+    /* Inside each plan, the icon and price follow the card. */
+    :global(.has-motion) .Plan :is(img, .Plan-price) { opacity: 0; transform: translateY(16px); }
+    :global(.has-motion) .Plan.is-shown :is(img, .Plan-price) { opacity: 1; transform: none; transition: opacity 0.7s ease-out, transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); transition-delay: calc(var(--delay, 0s) + 0.25s); }
+    :global(.has-motion) .Plan.is-shown .Plan-price { transition-delay: calc(var(--delay, 0s) + 0.37s); }
+
+    :global(.has-motion) .Feature:not(.is-settled) .Noise-bars { display: inline; }
+    :global(.has-motion) .Feature:not(.is-settled) .Noise-clean { display: none; }
+    :global(.has-motion) .Noise-bars path { transform: scaleY(0); transform-box: fill-box; transform-origin: center; opacity: 0; }
+    :global(.has-motion) .is-shown .Noise-bars path { opacity: 1; transform: none; transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.2s; transition-delay: calc(0.35s + var(--i) * 35ms); }
+
+    :global(.has-motion) :is(.Tones, .Volumes) span { opacity: 0; transform: translateY(18px); }
+    :global(.has-motion) .is-shown :is(.Tones, .Volumes) span { opacity: 1; transform: none; transition: opacity 0.7s ease-out, transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); transition-delay: 0.3s; }
+    :global(.has-motion) .is-shown :is(.Tones, .Volumes) span:nth-child(2) { transition-delay: 0.42s; }
+    :global(.has-motion) .is-shown :is(.Tones, .Volumes) span:nth-child(3) { transition-delay: 0.54s; }
+  }
+  @keyframes Hero-leave { to { opacity: 0; transform: translateY(70px); } }
+</style>
+
+<script>
+  import { whenVisible } from '../../../lib/visible.js';
+
+  if (document.documentElement.classList.contains('has-motion')) {
+    // The pink line starts as the uneven grey one and settles into its final shape.
+    const line = document.getElementById('even-line')!;
+    const even = line.getAttribute('d')!;
+    const uneven = [6, 110, 34, 0, 44, 18, 78, 18, 46, -112, 82, -112, 44, 116, 82, 116, 48, -104, 86, -104, 42, 92, 78, 92, 34, -46, 62, -46];
+    const settled = [6, 78, 34, 0, 44, 10, 78, 10, 46, -24, 82, -24, 44, 22, 82, 22, 48, -22, 86, -22, 42, 18, 78, 18, 34, -8, 62, -8];
+    const drawLine = (amount: number) => {
+      const n = uneven.map((from, i) => from + (settled[i] - from) * amount);
+      line.setAttribute('d', `M${n.slice(0, 2)}c${n.slice(2, 8)}s${n.slice(8)}`);
+    };
+    const settleLine = () => {
+      const start = performance.now() + 450;
+      const step = (time: number) => {
+        const t = Math.min(Math.max((time - start) / 1500, 0), 1);
+        if (t === 1) return line.setAttribute('d', even);
+        drawLine(t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+    drawLine(0);
+
+    whenVisible(document.querySelectorAll('.Reveal'), (element: HTMLElement) => {
+      element.classList.add('is-shown');
+      if (element.contains(line)) settleLine();
+      setTimeout(() => element.classList.add('is-settled'), 2000);
+    }, 0.25);
+
+    // Browsers without scroll timelines get the fade alone: a script-driven slide would lag behind the scroll.
+    if (!CSS.supports('animation-timeline: view()')) {
+      const text = document.querySelector<HTMLElement>('.Hero-text')!;
+      const fade = () => {
+        const { top, height } = text.getBoundingClientRect();
+        text.style.opacity = String(Math.min(Math.max(1 - (-top / height - 0.1) / 0.85, 0), 1));
+      };
+      addEventListener('scroll', fade, { passive: true });
+      fade();
+    }
+  }
+</script>

@@ -1,0 +1,268 @@
+---
+// The hero player. To change the recording, replace the two WAV files in
+// public/audio/voice-ready/: same length, 16-bit. The bars are read from them at build time.
+import { readLevels } from '../lib/waveform.js';
+import { localize } from '../i18n/index.js';
+
+const { t } = localize(Astro.url);
+
+const count = 96;
+const original = readLevels('public/audio/voice-ready/original.wav', count);
+const enhanced = readLevels('public/audio/voice-ready/enhanced.wav', count);
+if (Math.abs(original.duration - enhanced.duration) > 0.1) throw new Error('The original and enhanced recordings must be the same length');
+
+// One scale for both, so the difference in loudness shows.
+const loudest = Math.max(...original.levels, ...enhanced.levels);
+const height = (level: number) => `${(3 + 95 * Math.pow(level / loudest, 0.7)).toFixed(1)}%`;
+
+const stops = [[255, 181, 46], [249, 138, 31], [240, 80, 45], [232, 62, 110], [176, 82, 190]];
+const color = (i: number) => {
+  const t = (i / (count - 1)) * 4;
+  const k = Math.min(3, Math.floor(t));
+  return `rgb(${stops[k].map((a, j) => Math.round(a + (stops[k + 1][j] - a) * (t - k))).join(',')})`;
+};
+const bars = enhanced.levels.map((level, i) => `--i: ${i}; --enhanced: ${height(level)}; --original: ${height(original.levels[i])}; --color: ${color(i)}`);
+
+// Lens for the glass button: red moves pixels sideways, blue up and down, grey not at all.
+const lens = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="x"><stop stop-color="#000"/><stop offset="1" stop-color="#f00"/></linearGradient><linearGradient id="y" x2="0" y2="1"><stop stop-color="#000"/><stop offset="1" stop-color="#00f"/></linearGradient><radialGradient id="c"><stop offset=".55" stop-color="#800080"/><stop offset="1" stop-color="#800080" stop-opacity="0"/></radialGradient></defs><rect width="100" height="100" fill="url(#x)"/><rect width="100" height="100" fill="url(#y)" style="mix-blend-mode:screen"/><rect width="100" height="100" fill="url(#c)"/></svg>`;
+---
+<div class="Demo is-enhanced" id="voice-demo" data-duration={enhanced.duration} data-texts={JSON.stringify(t.player)}>
+  <div class="Demo-player">
+    <div class="Demo-wave" aria-hidden="true">{bars.map((bar) => <span style={bar}></span>)}</div>
+    <input class="Demo-seek" type="range" min="0" max={enhanced.duration} step="0.01" value="0" autocomplete="off" aria-label={t.player.position} />
+    <button class="Demo-play" type="button" aria-label={t.player.play}>
+      <span class="Demo-glass"></span>
+      <span class="Demo-shine"></span>
+      <span class="Demo-icons">
+        <svg class="Demo-playIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 5.600v12.800L18.800 12z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path></svg>
+        <svg class="Demo-pauseIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 6v12M15.500 6v12" stroke="currentColor" stroke-width="3.600" stroke-linecap="round"></path></svg>
+      </span>
+    </button>
+  </div>
+  <div class="Demo-compare">
+    <div class="Compare" role="group" aria-label={t.player.compare}>
+      <button type="button" aria-pressed="false" data-version-shown="original">{t.player.original}</button>
+      <button type="button" aria-pressed="true" data-version-shown="enhanced">{t.player.enhanced}</button>
+    </div>
+  </div>
+  <p class="Demo-error" role="status"></p>
+  <svg class="Demo-filter" aria-hidden="true"><filter id="glass" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB" primitiveUnits="objectBoundingBox"><feImage href={`data:image/svg+xml,${encodeURIComponent(lens)}`} x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="lens"></feImage><feDisplacementMap in="SourceGraphic" in2="lens" scale="-0.22" xChannelSelector="R" yChannelSelector="B"></feDisplacementMap></filter></svg>
+</div>
+
+<style>
+  .Demo-player { position: relative; height: clamp(150px, 22vw, 320px); margin: clamp(40px, 5vw, 72px) -24px 0; }
+  .Demo-wave { display: flex; align-items: center; justify-content: space-between; height: 100%; }
+  .Demo-wave span { width: 0.52%; height: var(--original); border-radius: 4px; background-color: rgb(138, 140, 148); transition: height 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.25s; }
+  .is-enhanced .Demo-wave span { height: var(--enhanced); }
+  /* Rises from a flat line, left to right, when it first comes into view. */
+  :global(.has-motion) .Demo:not(.is-risen) .Demo-wave span { height: 3%; }
+  .Demo.is-rising .Demo-wave span { transition: height 1s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i) * 7ms), background-color 0.25s; }
+  .Demo-wave span.is-played { background-color: var(--color); }
+
+  /* The waveform is the slider: a real range input lies on top of it, unseen. */
+  .Demo-seek { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; touch-action: pan-y; }
+  .Demo-player:has(.Demo-seek:focus-visible) .Demo-wave { outline: 2px solid #fff; outline-offset: -2px; }
+
+  .Demo-play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: clamp(76px, 7.6vw, 108px);
+    aspect-ratio: 1;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: #fff;
+    cursor: pointer;
+    transform: translate(-50%, -50%);
+  }
+  /* Glass, highlight and icon are separate layers. Hovering only fades the highlight; pressing
+     swells the glass, which springs back on release. The icon never moves: scaling it jitters. */
+  .Demo-glass, .Demo-shine {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    transition: transform 0.55s cubic-bezier(0.3, 1.7, 0.45, 1), opacity 0.3s ease;
+    will-change: transform, opacity;
+  }
+  .Demo-play:active :is(.Demo-glass, .Demo-shine) { transform: scale(1.1); transition: transform 0.16s ease-out, opacity 0.16s ease; }
+  .Demo-glass {
+    background: radial-gradient(circle at 32% 18%, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.07) 48%, rgba(255, 255, 255, 0.13));
+    -webkit-backdrop-filter: blur(5px) saturate(1.7) brightness(1.08);
+    backdrop-filter: blur(5px) saturate(1.7) brightness(1.08);
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+      inset 1.5px 2px 1.5px -1px rgba(255, 255, 255, 0.85),
+      inset -1.5px -2px 1.5px -1px rgba(255, 255, 255, 0.5),
+      inset 0 -10px 22px -10px rgba(255, 255, 255, 0.28),
+      0 14px 34px rgba(0, 0, 0, 0.38);
+  }
+  /* Bends the bars at the rim. Set by the script, only where url() works in backdrop-filter. */
+  .is-lens .Demo-glass { backdrop-filter: url("#glass") blur(2px) saturate(1.7) brightness(1.08); }
+  .Demo-shine { background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.08) 65%); opacity: 0; }
+  @media (hover: hover) { .Demo-play:hover .Demo-shine { opacity: 1; } }
+  .Demo-icons { position: relative; display: grid; place-items: center; width: 42%; will-change: transform; }
+  .Demo-play:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+  .Demo-play svg { grid-area: 1 / 1; width: 100%; transition: opacity 0.2s; }
+  .Demo-pauseIcon, .is-playing .Demo-playIcon { opacity: 0; }
+  .is-playing .Demo-pauseIcon { opacity: 1; }
+  .is-loading .Demo-play svg { animation: Demo-wait 0.8s ease-in-out infinite alternate; }
+  @keyframes Demo-wait { to { opacity: 0.3; } }
+
+  .Demo-compare { display: flex; justify-content: center; margin-top: clamp(28px, 3vw, 44px); }
+  .Compare { display: flex; padding: 4px; border-radius: 28px; background: #33363f; }
+  .Compare button { height: 44px; padding: 0 24px; border: 0; border-radius: 22px; background: transparent; color: #fff; font: 500 16px Inter, sans-serif; cursor: pointer; }
+  .Compare button[aria-pressed="true"] { background: #fff; color: #111; }
+  .Demo-error { margin: 16px 0 0; color: #c4c5ca; font-size: 15px; text-align: center; }
+  .Demo-error:empty { display: none; }
+  .Demo-filter { position: absolute; width: 0; height: 0; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .Demo-wave span, .Demo-play .Demo-glass, .Demo-play .Demo-shine, .Demo-play svg { transition: none; }
+    .Demo-play:active :is(.Demo-glass, .Demo-shine) { transform: none; }
+    .is-loading .Demo-play svg { animation: none; }
+  }
+</style>
+
+<script>
+  import { whenVisible } from '../lib/visible.js';
+
+  type Version = 'original' | 'enhanced';
+  const versions: Version[] = ['original', 'enhanced'];
+  const demo = document.getElementById('voice-demo')!;
+  const bars = [...demo.querySelectorAll('.Demo-wave span')];
+  const seek = demo.querySelector<HTMLInputElement>('.Demo-seek')!;
+  const play = demo.querySelector<HTMLButtonElement>('.Demo-play')!;
+  const error = demo.querySelector('.Demo-error')!;
+  const buttons = demo.querySelectorAll<HTMLButtonElement>('[data-version-shown]');
+  const duration = Number(demo.dataset.duration);
+  const texts = JSON.parse(demo.dataset.texts!); // in the page's language
+
+  // Both versions always play together and only one is audible, so switching never skips.
+  let context: AudioContext | undefined;
+  let tracks: Record<Version, { buffer: AudioBuffer; gain: GainNode }> | undefined;
+  let loading: Promise<void> | undefined;
+  let sources: AudioBufferSourceNode[] = [];
+  let version: Version = 'enhanced';
+  let position = 0; // seconds, while stopped
+  let startedAt = 0; // context time at which position 0 would have played
+  let playing = false;
+  let frame = 0;
+
+  const now = () => (playing ? Math.min(Math.max(context!.currentTime - startedAt, 0), duration) : position);
+  const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+
+  function draw() {
+    const time = now();
+    const played = time >= duration ? bars.length : (time / duration) * bars.length;
+    bars.forEach((bar, i) => bar.classList.toggle('is-played', i < played));
+    seek.value = String(time);
+    seek.setAttribute('aria-valuetext', texts.time.replace('{time}', clock(time)).replace('{duration}', clock(duration)));
+  }
+
+  function tick() {
+    draw();
+    if (now() >= duration) stop();
+    else frame = requestAnimationFrame(tick);
+  }
+
+  function silence() {
+    cancelAnimationFrame(frame);
+    sources.forEach((source) => source.stop());
+    sources = [];
+  }
+
+  function showPlaying() {
+    demo.classList.toggle('is-playing', playing);
+    play.setAttribute('aria-label', playing ? texts.pause : texts.play);
+  }
+
+  function stop() {
+    position = now();
+    playing = false;
+    silence();
+    showPlaying();
+    draw();
+  }
+
+  function start(from: number) {
+    silence();
+    const at = context!.currentTime + 0.02;
+    startedAt = at - from;
+    sources = versions.map((name) => {
+      const source = context!.createBufferSource();
+      source.buffer = tracks![name].buffer;
+      source.connect(tracks![name].gain);
+      source.start(at, from);
+      return source;
+    });
+    playing = true;
+    showPlaying();
+    tick();
+  }
+
+  function load() {
+    return (loading ??= (async () => {
+      const buffers = await Promise.all(versions.map(async (name) => {
+        const response = await fetch(`/audio/voice-ready/${name}.wav`);
+        if (!response.ok) throw new Error(response.statusText);
+        return context!.decodeAudioData(await response.arrayBuffer());
+      }));
+      const [original, enhanced] = buffers.map((buffer, i) => {
+        const gain = context!.createGain();
+        gain.gain.value = versions[i] === version ? 1 : 0;
+        gain.connect(context!.destination);
+        return { buffer, gain };
+      });
+      tracks = { original, enhanced };
+    })().catch((reason) => { loading = undefined; throw reason; }));
+  }
+
+  play.addEventListener('click', async () => {
+    if (playing) return stop();
+    if (demo.classList.contains('is-loading')) return;
+    error.textContent = '';
+    try {
+      if (!context) {
+        // Lets iPhones play this with the ringer switched off, like any other media.
+        const session = (navigator as { audioSession?: { type: string } }).audioSession;
+        if (session) session.type = 'playback';
+        context = new AudioContext();
+      }
+      demo.classList.add('is-loading');
+      await Promise.all([context.resume(), load()]);
+      start(position >= duration ? 0 : position);
+    } catch {
+      error.textContent = texts.error;
+    } finally {
+      demo.classList.remove('is-loading');
+    }
+  });
+
+  seek.addEventListener('input', () => {
+    const to = Number(seek.value);
+    if (playing && to < duration) return start(to);
+    if (playing) stop();
+    position = to;
+    draw();
+  });
+
+  buttons.forEach((button) => button.addEventListener('click', () => {
+    version = button.dataset.versionShown as Version;
+    demo.classList.toggle('is-enhanced', version === 'enhanced');
+    buttons.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+    if (tracks) versions.forEach((name) => tracks![name].gain.gain.setTargetAtTime(name === version ? 1 : 0, context!.currentTime, 0.012));
+  }));
+
+  // Only Chromium bends the backdrop with an SVG filter; others would drop the blur too.
+  if ('userAgentData' in navigator) play.classList.add('is-lens');
+  draw();
+
+  whenVisible([demo.querySelector('.Demo-player')], () => {
+    demo.classList.add('is-rising', 'is-risen');
+    setTimeout(() => demo.classList.remove('is-rising'), 1800);
+  });
+</script>

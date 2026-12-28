@@ -1,0 +1,60 @@
+---
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import { localize } from '../i18n/index.js';
+
+interface Props { title: string; description: string; socialImage?: string; darkNav?: boolean; }
+const { title, description, socialImage = '/images/social/lazarovco.png', darkNav = false } = Astro.props;
+const { t, lang, versions } = localize(Astro.url);
+const url = new URL(Astro.url.pathname, Astro.site);
+const image = new URL(socialImage, Astro.site);
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    {versions.map(({ code, path }) => <link rel="alternate" hreflang={code} href={new URL(path, Astro.site)} />)}
+    <link rel="alternate" hreflang="x-default" href={new URL(versions[0].path, Astro.site)} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+    {lang === 'bg' && <link rel="preload" href="/fonts/inter-cyrillic.woff2" as="font" type="font/woff2" crossorigin />}
+    {lang === 'hr' && <link rel="preload" href="/fonts/inter-croatian.woff2" as="font" type="font/woff2" crossorigin />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Lazarov & Co" />
+    <meta property="og:locale" content={t.locale} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      // Before first paint, so app pictures don't flash from light to dark.
+      try { if (localStorage.getItem('lazarov-appearance') === 'dark') document.documentElement.dataset.appearance = 'dark'; } catch {}
+    </script>
+    <script is:inline>
+      // Scroll animations hide things first, so they need scripts and a visitor who allows motion.
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('has-motion');
+    </script>
+    <script is:inline data-goatcounter="https://lazarovco.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+  </head>
+  <body>
+    <Nav dark={darkNav} />
+    <slot />
+    <Footer />
+    <script>
+      // "Buy" and "Get the demo" preselect that version on the Get page.
+      document.addEventListener('click', (event) => {
+        const link = (event.target as Element).closest<HTMLElement>('[data-version]');
+        if (link) try { localStorage.setItem('lazarov-version', link.dataset.version!); } catch {}
+      });
+    </script>
+  </body>
+</html>

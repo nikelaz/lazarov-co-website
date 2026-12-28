@@ -1,0 +1,148 @@
+---
+import { localize } from '../i18n/index.js';
+
+// A picture of the app, whose own texts are in English.
+const { t } = localize(Astro.url);
+const euro = (n: number) => '€' + n.toLocaleString('en-US');
+const rows = [
+  { name: 'Housing', paid: 1100, plan: 1100, color: '#f5b70a' },
+  { name: 'Savings', paid: 600, plan: 600, color: '#0b9aa0' },
+  { name: 'Food', paid: 312, plan: 480, color: '#f2542d' },
+  { name: 'Travel', paid: 180, plan: 420, color: '#3d7bf0' },
+  { name: 'Going out', paid: 96, plan: 300, color: '#e23d80' },
+  { name: 'Utilities', paid: 142, plan: 180, color: '#7a55e0' },
+  { name: 'Transport', paid: 64, plan: 120, color: 'var(--grey)' },
+];
+const transactions = [
+  ['Farmers market', 'Food', '−€24.60'], ['Train ticket', 'Travel', '−€38.00'], ['Coffee', 'Going out', '−€3.20'],
+  ['Electricity', 'Utilities', '−€58.00'], ['Groceries', 'Food', '−€61.35'], ['Metro card', 'Transport', '−€25.00'],
+  ['Savings', 'Savings', '−€600.00'], ['Rent', 'Housing', '−€1,100.00'], ['Salary', 'Income', '+€3,200.00'],
+];
+const totals = [['Income', '€3,200'], ['Planned', '€3,200'], ['Left to budget', '€0']];
+---
+<div class="Budget" role="img" aria-label={t.home.budgetAlt}>
+  <div class="Budget-window">
+    <div class="Budget-blur Budget-blur--1"></div>
+    <div class="Budget-blur Budget-blur--2"></div>
+    <div class="Budget-blur Budget-blur--3"></div>
+    <div class="Budget-blur Budget-blur--4"></div>
+
+    <div class="Budget-side">
+      <div class="Budget-lights"><span style="background: #ff5f57"></span><span style="background: #febc2e"></span><span style="background: #28c840"></span></div>
+      <div class="Budget-menu">
+        <div class="is-active">Budget</div>
+        <div>Transactions</div>
+        <div>Reports</div>
+      </div>
+      <div class="Budget-months">
+        <div class="Budget-monthsTitle">Budgets</div>
+        <div class="is-active">December 2026</div>
+        <div>November 2026</div>
+        <div>October 2026</div>
+        <div>September 2026</div>
+      </div>
+    </div>
+
+    <div class="Budget-page">
+      <div class="Budget-header">
+        <div class="Budget-title">December 2026</div>
+        <div class="Budget-new">New transaction</div>
+      </div>
+      <div class="Budget-totals">
+        {totals.map(([label, amount]) => <div><div class="Budget-label">{label}</div><div class="Budget-amount">{amount}</div></div>)}
+      </div>
+      <div class="Budget-bar">{rows.map((row) => <span style={`flex: ${row.plan}; background: ${row.color}`}></span>)}</div>
+      <div class="Budget-columns"><span>Category</span><span>Paid</span><span>Planned</span></div>
+      {rows.map((row) => (
+        <div class="Budget-row" style={`--color: ${row.color}`}>
+          <span class="Budget-dot"></span>
+          <span class="Budget-name">{row.name}</span>
+          <span class="Budget-track"><span style={`width: ${Math.round((row.paid / row.plan) * 100)}%`}></span></span>
+          <span class="Budget-paid">{euro(row.paid)}</span>
+          <span class="Budget-plan">{euro(row.plan)}</span>
+        </div>
+      ))}
+    </div>
+
+    <div class="Budget-activity">
+      <div class="Budget-activityTitle">Transactions</div>
+      {transactions.map(([name, category, amount]) => (
+        <div class="Budget-transaction">
+          <div class="Budget-what"><div class="Budget-name">{name}</div><div class="Budget-category">{category}</div></div>
+          <div class="Budget-sum">{amount}</div>
+        </div>
+      ))}
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Everything is sized in cqw, so the whole window scales like a picture. */
+  .Budget {
+    --text: #10282b; --wall: #bfe6e6; --blur-1: #35b7bd; --blur-2: #ffd27a; --blur-3: #58c8c4; --blur-4: #7fb4f0;
+    --glass: rgba(255, 255, 255, 0.42); --pick: rgba(255, 255, 255, 0.6); --side: #2f5558; --page: #fff; --accent: #0b7a80;
+    --muted: #55696b; --line: #dfe8e8; --line-soft: #edf2f2; --track: #e8eeee; --grey: #4a5a5c;
+    container-type: inline-size;
+    width: 100%;
+    color: var(--text);
+    text-align: left;
+  }
+  :global([data-appearance="dark"]) .Budget {
+    --text: #e9f4f4; --wall: #0f3f44; --blur-1: #1b9aa0; --blur-2: #b0702a; --blur-3: #1c8c8a; --blur-4: #2c62ad;
+    --glass: rgba(8, 20, 23, 0.52); --pick: rgba(255, 255, 255, 0.13); --side: #adcaca; --page: #121a1c; --accent: #45c9cb;
+    --muted: #94aaac; --line: #27343a; --line-soft: #1f2a2e; --track: #28363a; --grey: #8399a0;
+  }
+
+  .Budget-window {
+    position: relative;
+    display: grid;
+    grid-template-columns: 17cqw minmax(0, 1fr) 23cqw;
+    overflow: hidden;
+    border-radius: 1.35cqw;
+    background: var(--wall);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12), 0 3cqw 6cqw -1.5cqw rgba(10, 50, 55, 0.38);
+  }
+
+  .Budget-blur { position: absolute; border-radius: 50%; filter: blur(5cqw); }
+  .Budget-blur--1 { left: -8cqw; top: -6cqw; width: 26cqw; height: 26cqw; background: var(--blur-1); opacity: 0.75; }
+  .Budget-blur--2 { left: -4cqw; bottom: -10cqw; width: 28cqw; height: 24cqw; background: var(--blur-2); opacity: 0.6; }
+  .Budget-blur--3 { right: -6cqw; top: 6cqw; width: 26cqw; height: 26cqw; background: var(--blur-3); opacity: 0.8; }
+  .Budget-blur--4 { right: -4cqw; bottom: -8cqw; width: 26cqw; height: 24cqw; background: var(--blur-4); opacity: 0.6; }
+
+  .Budget-side { position: relative; display: flex; flex-direction: column; gap: 2.2cqw; padding: 1.6cqw 1.2cqw; background: var(--glass); font-size: 1.15cqw; }
+  .Budget-lights { display: flex; gap: 0.65cqw; }
+  .Budget-lights span { width: 1cqw; height: 1cqw; border-radius: 50%; }
+  .Budget-menu, .Budget-months { display: flex; flex-direction: column; gap: 0.3cqw; }
+  .Budget-menu { font-weight: 500; }
+  .Budget-menu div { padding: 0.75cqw 0.9cqw; }
+  .Budget-menu .is-active { border-radius: 0.7cqw; background: #0b7a80; color: #fff; }
+  .Budget-months div { padding: 0.55cqw 0.9cqw; }
+  .Budget-months .Budget-monthsTitle { padding: 0 0.9cqw 0.4cqw; color: var(--side); font-size: 0.95cqw; font-weight: 600; }
+  .Budget-months .is-active { border-radius: 0.7cqw; background: var(--pick); font-weight: 600; }
+
+  .Budget-page { position: relative; padding: 1.7cqw 2.4cqw 2cqw; background: var(--page); }
+  .Budget-header { display: flex; justify-content: space-between; align-items: center; }
+  .Budget-title { font-size: 1.9cqw; font-weight: 650; letter-spacing: -0.02em; }
+  .Budget-new { padding: 0.65cqw 1.2cqw; border-radius: 0.7cqw; background: #0b7a80; color: #fff; font-size: 1.1cqw; font-weight: 600; }
+  .Budget-totals { display: flex; gap: 3.6cqw; margin-top: 1.8cqw; }
+  .Budget-label { color: var(--muted); font-size: 1cqw; }
+  .Budget-amount { margin-top: 0.2cqw; font-size: 2.5cqw; font-weight: 600; letter-spacing: -0.035em; }
+  .Budget-totals > :last-child .Budget-amount { color: var(--accent); }
+  .Budget-bar { display: flex; gap: 0.3cqw; height: 1.7cqw; margin-top: 1.5cqw; overflow: hidden; border-radius: 0.6cqw; }
+  .Budget-columns { display: grid; grid-template-columns: minmax(0, 1fr) 7cqw 7cqw; margin-top: 1.9cqw; padding-bottom: 0.7cqw; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 1cqw; }
+  .Budget-columns span + span { text-align: right; }
+  .Budget-row { display: grid; grid-template-columns: 1.6cqw minmax(0, 1fr) 14cqw 7cqw 7cqw; align-items: center; height: 3.75cqw; border-bottom: 1px solid var(--line-soft); font-size: 1.2cqw; font-variant-numeric: tabular-nums; }
+  .Budget-dot { width: 0.85cqw; height: 0.85cqw; border-radius: 50%; background: var(--color); }
+  .Budget-name { font-weight: 550; }
+  .Budget-track { height: 0.5cqw; overflow: hidden; border-radius: 0.25cqw; background: var(--track); }
+  .Budget-track span { display: block; height: 100%; border-radius: 0.25cqw; background: var(--color); }
+  .Budget-paid, .Budget-plan { text-align: right; }
+  .Budget-plan { color: var(--muted); }
+
+  .Budget-activity { position: relative; padding: 1.9cqw 1.6cqw; background: var(--glass); font-size: 1.12cqw; }
+  .Budget-activityTitle { font-size: 1.3cqw; font-weight: 650; }
+  .Budget-transaction { display: flex; justify-content: space-between; align-items: center; gap: 1cqw; margin-top: 1.55cqw; }
+  .Budget-what { min-width: 0; }
+  .Budget-category { margin-top: 0.2cqw; color: var(--side); font-size: 0.98cqw; }
+  .Budget-sum { font-weight: 550; font-variant-numeric: tabular-nums; white-space: nowrap; }
+</style>

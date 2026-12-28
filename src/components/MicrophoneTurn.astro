@@ -1,0 +1,89 @@
+---
+import { localize } from '../i18n/index.js';
+
+// A 3D microphone that turns as you scroll: 64 pre-rendered pictures drawn to a canvas.
+// The still picture stays for visitors without scripts or with reduced motion.
+const { t } = localize(Astro.url);
+---
+<div class="Turn" id="microphone">
+  <img src="/images/microphone/still.webp" alt={t.voice.microphoneAlt} width="820" height="940" loading="lazy" />
+  <canvas width="820" height="940" aria-hidden="true" hidden></canvas>
+</div>
+
+<style>
+  .Turn { position: relative; aspect-ratio: 820 / 940; }
+  .Turn img, .Turn canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .Turn canvas[hidden], .Turn.is-live img { display: none; }
+</style>
+
+<script>
+  const turn = document.getElementById('microphone')!;
+  const canvas = turn.querySelector('canvas')!;
+  const count = 64;
+
+  function begin() {
+    const context = canvas.getContext('2d')!;
+    const size = turn.clientWidth * Math.min(devicePixelRatio, 2) > 520 ? 'large' : 'small';
+    const frames = Array.from({ length: count }, (_, i) => {
+      const image = new Image();
+      image.src = `/images/microphone/${size}/${String(i).padStart(2, '0')}.webp`;
+      return image;
+    });
+    let current = -1; // position in the turn, in frames
+    let drawn = -1;
+    let last = 0;
+    let running = false;
+
+    // 0 as the microphone comes in at the bottom of the window, the last frame as it leaves at the top
+    const target = () => {
+      const { top, height } = turn.getBoundingClientRect();
+      const progress = (innerHeight - top) / (innerHeight + height);
+      return Math.min(Math.max((progress - 0.12) / 0.7, 0), 1) * (count - 1);
+    };
+
+    // Glides towards the scroll position, so a mouse wheel's jumps don't show.
+    const step = (time: number) => {
+      const goal = target();
+      const passed = Math.min(Math.max(time - last, 0), 50); // a frame's time can be just before `last`
+      last = time;
+      current = current < 0 ? goal : current + (goal - current) * (1 - Math.exp(-passed / 110));
+      if (Math.abs(goal - current) < 0.05) current = goal;
+      const next = Math.round(current);
+      const image = frames[next];
+      if (next !== drawn && image.complete && image.naturalWidth) {
+        if (drawn < 0) {
+          canvas.width = image.naturalWidth;
+          canvas.height = image.naturalHeight;
+          canvas.hidden = false;
+          turn.classList.add('is-live');
+        }
+        context.clearRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(image, 0, 0);
+        drawn = next;
+      }
+      if (running && (current !== goal || drawn !== next)) requestAnimationFrame(step);
+      else running = false;
+    };
+    const wake = () => {
+      if (running) return;
+      running = true;
+      last = performance.now();
+      requestAnimationFrame(step);
+    };
+
+    addEventListener('scroll', wake, { passive: true });
+    addEventListener('resize', wake);
+    frames.forEach((image) => { image.onload = wake; });
+    wake();
+  }
+
+  // Load the pictures shortly before they are needed.
+  if (document.documentElement.classList.contains('has-motion')) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      begin();
+    }, { rootMargin: '1200px 0px' });
+    observer.observe(turn);
+  }
+</script>

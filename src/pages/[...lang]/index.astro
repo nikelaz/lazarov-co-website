@@ -1,0 +1,96 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import AppearanceSwitch from '../../components/AppearanceSwitch.astro';
+import BudgetWindow from '../../components/BudgetWindow.astro';
+import MicrophoneBand from '../../components/MicrophoneBand.astro';
+import { languagePaths, localize } from '../../i18n/index.js';
+
+export function getStaticPaths() {
+  return languagePaths();
+}
+
+const { t, links } = localize(Astro.url);
+const iconAlt = (name) => t.home.iconAlt.replace('{name}', name);
+---
+<Layout title={t.home.title} description={t.home.description}>
+  <main>
+    <section class="Intro">
+      <h1>{t.home.heading}</h1>
+      <p>{t.home.intro}</p>
+    </section>
+
+    <section class="BudgetSection">
+      <div class="Product Product--center">
+        <img class="Product-icon" src="/images/budget-warden-icon.svg" alt={iconAlt('Budget Warden')} />
+        <h2 class="Product-name">Budget Warden</h2>
+        <p class="Product-line">{t.home.budgetLine}</p>
+        <div class="Actions Product-actions">
+          <a class="Button" href={links.budgetWarden}>{t.buy}</a>
+          <a class="TextLink" href={links.budgetWarden}>{t.learnMore}</a>
+        </div>
+      </div>
+      <div class="BudgetSection-window">
+        <BudgetWindow />
+        <div class="BudgetSection-switch"><AppearanceSwitch /></div>
+      </div>
+    </section>
+
+    <section class="VoiceSection">
+      <MicrophoneBand>
+        <div class="Product VoiceSection-text">
+          <img class="Product-icon" src="/images/voice-ready-tile.png" alt={iconAlt('Voice Ready')} />
+          <h2 class="Product-name">Voice Ready</h2>
+          <p class="Product-line">{t.voice.heading.join(' ')}</p>
+          <div class="Actions Product-actions">
+            <a class="Button Button--white" href={links.getVoiceReady} data-version="full" data-goatcounter-click="voice-ready-buy-home">{t.buy}</a>
+            <a class="TextLink TextLink--white" href={links.voiceReady}>{t.learnMore}</a>
+          </div>
+        </div>
+      </MicrophoneBand>
+      <div class="VoiceSection-wave"><img src="/images/voice-ready-waveform.svg" alt={t.home.waveAlt} /></div>
+    </section>
+
+    <section class="EsvgSection">
+      <div class="Product EsvgSection-text">
+        <img class="Product-icon" src="/images/esvg-icon.png" alt={iconAlt('ESVG')} />
+        <h2 class="Product-name">ESVG</h2>
+        <p class="Product-line">{t.home.esvgLine}</p>
+        <div class="Actions Product-actions">
+          <a class="Button" href={links.esvg}>{t.home.esvgDownload}</a>
+          <a class="TextLink" href={links.esvg}>{t.learnMore}</a>
+        </div>
+      </div>
+      <div class="EsvgSection-window"><img src="/images/esvg-window.jpg" alt={t.home.esvgAlt} /></div>
+    </section>
+  </main>
+</Layout>
+
+<style>
+  .Intro { box-sizing: border-box; max-width: 1200px; margin: 0 auto; padding: clamp(56px, 7vw, 96px) 24px clamp(48px, 5vw, 72px); }
+  .Intro h1 { margin: 0; font-size: clamp(44px, 7.2vw, 104px); line-height: 0.98; letter-spacing: -0.05em; font-weight: 600; text-wrap: balance; }
+  .Intro p { max-width: 22em; margin: 20px 0 0; color: #6b6b6b; font-size: clamp(22px, 2.6vw, 36px); line-height: 1.2; letter-spacing: -0.025em; font-weight: 500; text-wrap: balance; }
+
+  .Product { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+  .Product--center { align-items: center; text-align: center; }
+  .Product--center .Product-actions { justify-content: center; }
+  .Product-icon { width: 72px; height: 72px; }
+  .Product-name { margin: 0; font-size: clamp(40px, 5.6vw, 80px); line-height: 1; letter-spacing: -0.045em; font-weight: 600; }
+  .Product-line { margin: 0; color: #555; font-size: clamp(20px, 2vw, 28px); line-height: 1.25; letter-spacing: -0.02em; }
+  .Product-actions { margin-top: 6px; }
+
+  .BudgetSection { overflow: hidden; padding: clamp(56px, 6vw, 88px) 24px clamp(40px, 4vw, 60px); background: #f4f4f4; }
+  .BudgetSection-window { max-width: 1152px; margin: clamp(40px, 4.5vw, 64px) auto 0; }
+  .BudgetSection-switch { margin-top: clamp(20px, 2.6vw, 36px); }
+
+  .VoiceSection { overflow: hidden; background: #1d1f25; color: #fff; }
+  .VoiceSection-text { flex: 1 1 340px; box-sizing: border-box; min-width: 0; padding: 40px 24px; }
+  .VoiceSection .Product-line { color: #c4c5ca; }
+  .VoiceSection-wave { padding: 0 0 clamp(48px, 5vw, 72px); }
+  .VoiceSection-wave img { display: block; width: 100%; height: clamp(110px, 17vw, 250px); object-fit: cover; }
+
+  .EsvgSection { display: flex; flex-wrap: wrap; align-items: center; overflow: hidden; background: #fff; }
+  .EsvgSection-text { flex: 1 1 340px; box-sizing: border-box; min-width: 0; padding: clamp(64px, 6vw, 88px) 24px clamp(48px, 6vw, 88px) max(24px, calc((100vw - 1152px) / 2)); }
+  .EsvgSection .Product-line { max-width: 15em; }
+  .EsvgSection-window { flex: 1.5 1 520px; box-sizing: border-box; min-width: 0; padding: clamp(8px, 5vw, 72px) clamp(0px, 0.6vw, 40px) clamp(40px, 4vw, 56px) 0; }
+  .EsvgSection-window img { display: block; width: 100%; max-width: 1280px; aspect-ratio: 14 / 9; }
+</style>

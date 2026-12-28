@@ -1,0 +1,23 @@
+---
+import { localize } from '../i18n/index.js';
+
+// The Voice Ready window, light and dark pictures stacked.
+interface Props { system: 'mac' | 'windows'; }
+const { system } = Astro.props;
+const { t } = localize(Astro.url);
+const alt = { mac: t.voice.macAlt, windows: t.voice.windowsAlt }[system];
+---
+<div class={`VoiceWindow VoiceWindow--${system}`}>
+  <img src={`/images/voice-ready-${system}-light.webp`} alt={alt} />
+  <img class="VoiceWindow-dark" src={`/images/voice-ready-${system}-dark.webp`} alt="" />
+</div>
+
+<style>
+  .VoiceWindow { display: grid; width: 100%; filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.45)) drop-shadow(0 22px 34px rgba(0, 0, 0, 0.2)); }
+  .VoiceWindow--mac { aspect-ratio: 1400 / 1212; }
+  .VoiceWindow--windows { aspect-ratio: 944 / 731; }
+  .VoiceWindow img { display: block; grid-area: 1 / 1; width: 100%; height: 100%; }
+  .VoiceWindow .VoiceWindow-dark { opacity: 0; transition: opacity 0.35s ease; }
+  :global([data-appearance="dark"]) .VoiceWindow .VoiceWindow-dark { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .VoiceWindow .VoiceWindow-dark { transition: none; } }
+</style>

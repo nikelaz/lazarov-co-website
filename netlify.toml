@@ -1,6 +1,12 @@
+# For now: the old site at / and the new one, unlisted, at /new/. See scripts/build-deploy.mjs.
 [build]
-  command = "npm run build"
-  publish = "dist"
+  command = "npm run build:deploy"
+  publish = "deploy"
+
+[[headers]]
+  for = "/new/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
 
 [[redirects]]
   from = "/contact-success"

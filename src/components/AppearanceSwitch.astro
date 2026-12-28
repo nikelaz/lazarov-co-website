@@ -1,0 +1,40 @@
+---
+import { localize } from '../i18n/index.js';
+const { t } = localize(Astro.url);
+---
+<div class="Switch">
+  <button class="Switch-button" type="button" role="switch" aria-checked="false" aria-label={t.showDark}>
+    <span class="Switch-track">
+      <span class="Switch-thumb"></span>
+      <svg class="Switch-sun" width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="15" cy="15" r="3.6"></circle><path d="M15 7.300v1.400M15 21.300v1.400M7.300 15h1.400M21.300 15h1.400M9.550 9.550l1 1M19.450 19.450l1 1M9.550 20.450l1-1M19.450 10.550l1-1"></path></svg>
+      <svg class="Switch-moon" width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M21.200 16.900A6.700 6.700 0 1 1 13.100 8.800a5.300 5.300 0 0 0 8.100 8.100z"></path></svg>
+    </span>
+  </button>
+</div>
+
+<style>
+  .Switch { display: flex; justify-content: center; }
+  .Switch-button { display: flex; align-items: center; height: 48px; padding: 0 8px; border: 0; background: transparent; color: #111; cursor: pointer; }
+  .Switch-track { position: relative; display: flex; box-sizing: border-box; width: 68px; height: 36px; padding: 3px; border-radius: 18px; background: #dcdcdc; }
+  .Switch-thumb { position: absolute; top: 3px; left: 3px; width: 30px; height: 30px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22); transition: transform 0.3s cubic-bezier(0.3, 0.9, 0.3, 1); }
+  .Switch-sun, .Switch-moon { position: relative; }
+  .Switch-moon { margin-left: 2px; opacity: 0.55; }
+  :global([data-appearance="dark"]) .Switch-thumb { transform: translateX(32px); }
+  :global([data-appearance="dark"]) .Switch-sun { opacity: 0.55; }
+  :global([data-appearance="dark"]) .Switch-moon { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .Switch-thumb { transition: none; } }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const button = document.querySelector('.Switch-button')!;
+  const isDark = () => root.dataset.appearance === 'dark';
+  const sync = () => button.setAttribute('aria-checked', String(isDark()));
+
+  sync();
+  button.addEventListener('click', () => {
+    root.dataset.appearance = isDark() ? 'light' : 'dark';
+    try { localStorage.setItem('lazarov-appearance', root.dataset.appearance); } catch {}
+    sync();
+  });
+</script>

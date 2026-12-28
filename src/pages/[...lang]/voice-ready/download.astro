@@ -1,0 +1,119 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import AppearanceSwitch from '../../../components/AppearanceSwitch.astro';
+import VoiceWindow from '../../../components/VoiceWindow.astro';
+import { offersFor } from '../../../data/voice-ready.js';
+import { languagePaths, localize } from '../../../i18n/index.js';
+
+export function getStaticPaths() {
+  return languagePaths();
+}
+
+const { t } = localize(Astro.url);
+const offers = offersFor(t.get);
+
+const offer = offers.mac.full;
+---
+<Layout title={t.get.title} description={t.get.description} socialImage="/images/social/voice-ready.png">
+  <main class="Get">
+    <div class="Get-columns">
+      <div class="Get-options">
+        <img class="Get-icon" src="/images/voice-ready-icon.png" alt="" />
+        <h1>{t.get.title}</h1>
+
+        <h2 id="sys">{t.get.system}</h2>
+        <div class="Get-systems" role="group" aria-labelledby="sys">
+          <button class="Choice" type="button" aria-pressed="true" data-system="mac">macOS</button>
+          <button class="Choice" type="button" aria-pressed="false" data-system="windows">Windows</button>
+        </div>
+
+        <h2 class="Get-versionTitle" id="ver">{t.get.version}</h2>
+        <div class="Get-versions" role="group" aria-labelledby="ver">
+          <button class="Choice Choice--version" type="button" aria-pressed="true" data-edition="full">
+            <img src="/images/voice-ready-icon.png" alt="" />
+            <span class="Choice-text"><span class="Choice-name">{t.fullApp}</span><span class="Choice-line">{t.get.fullLine}</span></span>
+            <span class="Choice-price">{t.price}</span>
+          </button>
+          <button class="Choice Choice--version" type="button" aria-pressed="false" data-edition="demo">
+            <img src="/images/voice-ready-demo-icon.png" alt="" />
+            <span class="Choice-text"><span class="Choice-name">{t.demo}</span><span class="Choice-line">{t.get.demoLine}</span></span>
+            <span class="Choice-price">{t.free}</span>
+          </button>
+        </div>
+
+        <a class="Button Get-cta" id="cta" data-offers={JSON.stringify(offers)} href={offer.link} data-goatcounter-click={offer.event}>{offer.cta}</a>
+        <p class="Get-note" id="note" aria-live="polite">{offer.note}</p>
+      </div>
+      <div class="Get-preview">
+        <div data-preview="mac"><VoiceWindow system="mac" /></div>
+        <div data-preview="windows" hidden><VoiceWindow system="windows" /></div>
+        <div class="Get-switch"><AppearanceSwitch /></div>
+      </div>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  .Get { box-sizing: border-box; max-width: 1200px; margin: 0 auto; padding: clamp(32px, 4vw, 56px) 24px clamp(72px, 7vw, 104px); }
+  .Get-columns { display: flex; flex-wrap: wrap; align-items: stretch; gap: 48px 56px; }
+  .Get-options { flex: 1 1 340px; min-width: 0; }
+  .Get-icon { display: block; width: 72px; height: 72px; margin-left: -5px; }
+  .Get h1 { margin: 20px 0 0; font-size: clamp(40px, 4.6vw, 64px); line-height: 1; letter-spacing: -0.045em; font-weight: 600; }
+  .Get h2 { margin: 36px 0 0; font-size: 17px; font-weight: 600; letter-spacing: -0.015em; }
+  .Get .Get-versionTitle { margin-top: 28px; }
+  .Get-systems { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); gap: 10px; margin-top: 12px; }
+  .Get-versions { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+
+  .Choice { min-height: 60px; border: 0; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 1px #cfcfcf; color: #111; font: 500 17px Inter, sans-serif; cursor: pointer; transition: box-shadow 0.3s ease; }
+  @media (hover: hover) { .Choice:hover { box-shadow: inset 0 0 0 1px #77777c; } }
+  .Choice[aria-pressed="true"] { box-shadow: inset 0 0 0 2px #111; }
+  .Choice--version { display: flex; align-items: center; gap: 14px; box-sizing: border-box; width: 100%; min-height: 0; padding: 16px 20px 16px 16px; font: 400 13.3333px Inter, -apple-system, "Segoe UI", sans-serif; text-align: left; }
+  .Choice img { width: 44px; height: 44px; }
+  .Choice-text { flex: 1; min-width: 0; }
+  .Choice-name { display: block; font-size: 17px; font-weight: 600; letter-spacing: -0.015em; }
+  .Choice-line { display: block; margin-top: 2px; color: #666; font-size: 15px; line-height: 1.35; }
+  .Choice-price { font-size: 17px; font-weight: 500; }
+
+  .Get-cta { display: flex; justify-content: center; height: 54px; padding: 0; margin-top: 32px; border-radius: 27px; }
+  .Get-note { margin: 16px 0 0; color: #5c5c5c; font-size: 15px; line-height: 1.5; text-align: center; text-wrap: balance; }
+
+  .Get-preview { display: flex; flex: 1.7 1 480px; flex-direction: column; justify-content: center; box-sizing: border-box; min-width: 0; min-height: clamp(0px, 48vw, 660px); padding: clamp(20px, 3.4vw, 48px) clamp(16px, 3.4vw, 48px) clamp(14px, 1.6vw, 24px); border-radius: clamp(20px, 2.4vw, 32px); background: #f4f4f4; }
+  .Get-switch { margin-top: clamp(16px, 2vw, 28px); }
+  .Get-preview.is-switched [data-preview] { animation: Preview-in 0.45s ease-out; }
+  @keyframes Preview-in { from { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .Choice { transition: none; }
+    .Get-preview.is-switched [data-preview] { animation: none; }
+  }
+</style>
+
+<script>
+  const cta = document.getElementById('cta') as HTMLAnchorElement;
+  const note = document.getElementById('note')!;
+  const offers = JSON.parse(cta.dataset.offers!); // in the page's language
+  let system: 'mac' | 'windows' = /Windows/.test(navigator.userAgent) ? 'windows' : 'mac';
+  let edition: 'full' | 'demo' = 'full';
+  try { if (localStorage.getItem('lazarov-version') === 'demo') edition = 'demo'; } catch {}
+
+  const press = (name: 'system' | 'edition', value: string) =>
+    document.querySelectorAll<HTMLElement>(`[data-${name}]`).forEach((button) => button.setAttribute('aria-pressed', String(button.dataset[name] === value)));
+
+  function render() {
+    const offer = offers[system][edition];
+    press('system', system);
+    press('edition', edition);
+    document.querySelectorAll<HTMLElement>('[data-preview]').forEach((preview) => { preview.hidden = preview.dataset.preview !== system; });
+    cta.href = offer.link;
+    cta.textContent = offer.cta;
+    cta.dataset.goatcounterClick = offer.event;
+    if (note.textContent !== offer.note) note.textContent = offer.note;
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-system]').forEach((button) => button.addEventListener('click', () => { 
+    system = button.dataset.system as typeof system;
+    document.querySelector('.Get-preview')!.classList.add('is-switched'); // fades from now on, but not on load
+    render();
+  }));
+  document.querySelectorAll<HTMLElement>('[data-edition]').forEach((button) => button.addEventListener('click', () => { edition = button.dataset.edition as typeof edition; render(); }));
+  render();
+</script>

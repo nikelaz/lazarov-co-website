@@ -1,34 +1,42 @@
 ---
-const navLinks = [
-  { href: '/', label: 'Company' },
-  { href: '/products', label: 'Products' },
-  { href: '/contact', label: 'Contact' },
-];
+import Logo from './Logo.astro';
+import { localize } from '../i18n/index.js';
 
-const footerLinks = [
-  { href: '/privacy-policy', label: 'Privacy Policy' },
-  { href: '/cookie-policy', label: 'Cookie Policy' },
-  { href: '/legal-notice', label: 'Legal Notice' },
-  { href: '/terms', label: 'Terms' },
-];
+const { t, links } = localize(Astro.url);
 ---
-
-<footer class="border-t border-line bg-panel">
-  <div class="container grid gap-12 py-14 lg:grid-cols-3">
-    <div>
-      <p class="font-serif text-2xl text-ink">Lazarov &amp; Co Ltd.</p>
-      <p class="mt-4 max-w-md text-sm leading-7 text-muted">
-        Native software products built with care
-      </p>
+<footer class="Footer">
+  <div class="Footer-inner">
+    <div class="Footer-columns">
+      <div class="Footer-about">
+        <Logo />
+        <p>{t.footer.about}</p>
+      </div>
+      <nav class="Footer-links" aria-label={t.footer.products}>
+        <a href={links.budgetWarden}>Budget Warden</a>
+        <a href={links.voiceReady}>Voice Ready</a>
+        <a href={links.esvg}>ESVG</a>
+      </nav>
+      <nav class="Footer-links" aria-label={t.footer.company}>
+        <a href={links.contact}>{t.nav.contact}</a>
+      </nav>
+      <nav class="Footer-links" aria-label={t.footer.legal}>
+        <a href="/privacy-policy">{t.footer.privacy}</a>
+        <a href="/cookie-policy">{t.footer.cookies}</a>
+        <a href="/legal-notice">{t.footer.notice}</a>
+        <a href="/terms">{t.footer.terms}</a>
+      </nav>
     </div>
-    <nav aria-label="Footer navigation" class="flex flex-col gap-3 text-sm text-muted">
-      {navLinks.map((item) => <a class="hover:text-ink" href={item.href}>{item.label}</a>)}
-    </nav>
-    <nav aria-label="Legal navigation" class="flex flex-col gap-3 text-sm text-muted">
-      {footerLinks.map((item) => <a class="hover:text-ink" href={item.href}>{item.label}</a>)}
-    </nav>
-  </div>
-  <div class="border-t border-line px-5 py-6 text-center text-xs text-muted sm:px-8">
-    © {new Date().getFullYear()} Lazarov & Co Ltd.
+    <p class="Footer-copyright">© {new Date().getFullYear()} Lazarov &amp; Co Ltd.</p>
   </div>
 </footer>
+
+<style>
+  .Footer { border-top: 1px solid #e4e4e4; background: #fff; color: #111; }
+  .Footer-inner { box-sizing: border-box; max-width: 1200px; margin: 0 auto; padding: 56px 24px 40px; }
+  .Footer-columns { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 32px 48px; }
+  .Footer-about { display: flex; flex: 1 1 260px; flex-direction: column; gap: 16px; }
+  .Footer-about p { margin: 0; color: #666; font-size: 15px; line-height: 1.45; }
+  .Footer-links { display: flex; flex: 0 1 160px; flex-direction: column; font-size: 14px; }
+  .Footer-links a { padding: 7px 0; color: #111; text-decoration: none; }
+  .Footer-copyright { margin: 36px 0 0; color: #6b6b6b; font-size: 13px; }
+</style>
