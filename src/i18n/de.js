@@ -3,7 +3,7 @@ export default {
   languageName: 'Deutsch',
   locale: 'de_DE',
   buy: 'Kaufen',
-  learnMore: 'Mehr erfahren ›',
+  learnMore: 'Mehr erfahren',
   fullApp: 'Vollversion',
   demo: 'Demo',
   free: 'Kostenlos',

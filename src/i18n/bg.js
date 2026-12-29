@@ -3,7 +3,7 @@ export default {
   languageName: 'Български',
   locale: 'bg_BG',
   buy: 'Купете',
-  learnMore: 'Научете повече ›',
+  learnMore: 'Научете повече',
   fullApp: 'Пълна версия',
   demo: 'Демо',
   free: 'Безплатно',

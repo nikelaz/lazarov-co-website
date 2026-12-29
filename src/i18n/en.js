@@ -2,7 +2,7 @@ export default {
   languageName: 'English',
   locale: 'en_US',
   buy: 'Buy',
-  learnMore: 'Learn more ›',
+  learnMore: 'Learn more',
   fullApp: 'Full app',
   demo: 'Demo',
   free: 'Free',

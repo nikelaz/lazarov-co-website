@@ -3,7 +3,7 @@ export default {
   languageName: 'Hrvatski',
   locale: 'hr_HR',
   buy: 'Kupite',
-  learnMore: 'Saznajte više ›',
+  learnMore: 'Saznajte više',
   fullApp: 'Puna verzija',
   demo: 'Demo',
   free: 'Besplatno',

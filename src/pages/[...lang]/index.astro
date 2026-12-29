@@ -25,8 +25,7 @@ const iconAlt = (name) => t.home.iconAlt.replace('{name}', name);
         <h2 class="Product-name">Budget Warden</h2>
         <p class="Product-line">{t.home.budgetLine}</p>
         <div class="Actions Product-actions">
-          <a class="Button" href={links.budgetWarden}>{t.buy}</a>
-          <a class="TextLink" href={links.budgetWarden}>{t.learnMore}</a>
+          <a class="Button" href={links.budgetWarden}>{t.learnMore}</a>
         </div>
       </div>
       <div class="BudgetSection-window">
@@ -43,8 +42,7 @@ const iconAlt = (name) => t.home.iconAlt.replace('{name}', name);
           <h2 class="Product-name">Voice Ready</h2>
           <p class="Product-line">{t.voice.heading.join(' ')}</p>
           <div class="Actions Product-actions">
-            <a class="Button Button--white" href={links.getVoiceReady} data-version="full" data-goatcounter-click="voice-ready-buy-home">{t.buy}</a>
-            <a class="TextLink TextLink--white" href={links.voiceReady}>{t.learnMore}</a>
+            <a class="Button Button--white" href={links.voiceReady} data-goatcounter-click="voice-ready-learn-home">{t.learnMore}</a>
           </div>
         </div>
       </div>
@@ -57,7 +55,7 @@ const iconAlt = (name) => t.home.iconAlt.replace('{name}', name);
         <p class="Product-line">{t.home.esvgLine}</p>
         <div class="Actions Product-actions">
           <a class="Button" href={links.esvg}>{t.home.esvgDownload}</a>
-          <a class="TextLink" href={links.esvg}>{t.learnMore}</a>
+          <a class="TextLink" href={links.esvg}>{t.learnMore} ›</a>
         </div>
       </div>
       <div class="EsvgSection-window"><img src="/images/esvg-window.jpg" alt={t.home.esvgAlt} /></div>
