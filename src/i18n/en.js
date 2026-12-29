@@ -26,8 +26,6 @@ export default {
     esvgDownload: 'Download free',
     iconAlt: '{name} icon',
     budgetAlt: 'Budget Warden showing December 2026: 3,200 euro of income fully assigned across seven categories, with recent transactions',
-    microphoneAlt: 'A black broadcast microphone on a boom arm',
-    waveAlt: 'A waveform that starts grey and noisy, then becomes clean and colorful',
     esvgAlt: 'The ESVG app window optimizing a tiger illustration',
   },
 

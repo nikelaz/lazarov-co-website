@@ -27,8 +27,6 @@ export default {
     esvgDownload: 'Kostenlos laden',
     iconAlt: 'Symbol von {name}',
     budgetAlt: 'Budget Warden mit dem Dezember 2026: 3.200 Euro Einnahmen, vollständig auf sieben Kategorien verteilt, daneben die letzten Buchungen',
-    microphoneAlt: 'Ein schwarzes Studiomikrofon an einem Schwenkarm',
-    waveAlt: 'Eine Wellenform, die grau und verrauscht beginnt und dann klar und farbig wird',
     esvgAlt: 'Das Fenster von ESVG beim Optimieren einer Tiger-Illustration',
   },
 

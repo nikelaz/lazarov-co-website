@@ -27,8 +27,6 @@ export default {
     esvgDownload: 'Preuzmite besplatno',
     iconAlt: 'Ikona aplikacije {name}',
     budgetAlt: 'Budget Warden prikazuje prosinac 2026.: 3200 eura prihoda u cijelosti raspoređeno u sedam kategorija, uz nedavne transakcije',
-    microphoneAlt: 'Crni studijski mikrofon na pomičnoj ruci',
-    waveAlt: 'Zvučni val koji počinje siv i šuman, a zatim postaje čist i šaren',
     esvgAlt: 'Prozor aplikacije ESVG koja optimizira ilustraciju tigra',
   },
 
