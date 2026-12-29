@@ -1,23 +1,21 @@
 ---
 import { localize } from '../i18n/index.js';
+import VoiceWindowMac from './VoiceWindowMac.astro';
+import VoiceWindowWindows from './VoiceWindowWindows.astro';
 
-// The Voice Ready window, light and dark pictures stacked.
+// The Voice Ready window, drawn as SVG with the font of the site.
 interface Props { system: 'mac' | 'windows'; }
 const { system } = Astro.props;
 const { t } = localize(Astro.url);
-const alt = { mac: t.voice.macAlt, windows: t.voice.windowsAlt }[system];
 ---
-<div class={`VoiceWindow VoiceWindow--${system}`}>
-  <img src={`/images/voice-ready-${system}-light.webp`} alt={alt} />
-  <img class="VoiceWindow-dark" src={`/images/voice-ready-${system}-dark.webp`} alt="" />
+<div class="VoiceWindow">
+  {system === 'mac' ? <VoiceWindowMac label={t.voice.macAlt} /> : <VoiceWindowWindows label={t.voice.windowsAlt} />}
 </div>
 
 <style>
-  .VoiceWindow { display: grid; width: 100%; filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.45)) drop-shadow(0 22px 34px rgba(0, 0, 0, 0.2)); }
-  .VoiceWindow--mac { aspect-ratio: 1400 / 1212; }
-  .VoiceWindow--windows { aspect-ratio: 944 / 731; }
-  .VoiceWindow img { display: block; grid-area: 1 / 1; width: 100%; height: 100%; }
-  .VoiceWindow .VoiceWindow-dark { opacity: 0; transition: opacity 0.35s ease; }
-  :global([data-appearance="dark"]) .VoiceWindow .VoiceWindow-dark { opacity: 1; }
-  @media (prefers-reduced-motion: reduce) { .VoiceWindow .VoiceWindow-dark { transition: none; } }
+  .VoiceWindow { width: 100%; filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.45)) drop-shadow(0 22px 34px rgba(0, 0, 0, 0.2)); }
+  .VoiceWindow > :global(svg) { display: block; width: 100%; height: auto; text-rendering: geometricPrecision; user-select: none; }
+  /* Every shape has its own color, so that all of them fade together. */
+  .VoiceWindow :global(svg *) { transition: fill 0.35s ease, stroke 0.35s ease, stop-color 0.35s ease; }
+  @media (prefers-reduced-motion: reduce) { .VoiceWindow :global(svg *) { transition: none; } }
 </style>

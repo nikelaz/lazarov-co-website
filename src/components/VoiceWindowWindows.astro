@@ -1,0 +1,164 @@
+---
+// The Windows window, in its own pixels.
+interface Props { label: string; }
+const { label } = Astro.props;
+
+const rowHeight = 64;
+const rows = [
+  { name: 'Noise Reduction', text: 'Reduces background noise with deep learning.', options: ['Light', 'Medium', 'Strong'], picked: 1, on: true },
+  { name: 'Quiet Parts Cleanup', text: 'Reduces noise in pauses or quiet sections.', options: ['Light', 'Medium', 'Strong'], picked: 0, on: true },
+  { name: 'Voice Balance', text: 'Keeps speech more even and controlled.', options: ['Light', 'Medium', 'Strong'], picked: 0, on: true },
+  { name: 'Voice Tone', text: 'Adjusts the tone of your voice.', options: ['Clarity', 'Warm', 'Broadcast'], picked: 1, on: false },
+  { name: 'Final Volume', text: 'Sets the final output loudness.', options: ['Broadcast', 'Podcast', 'YouTube'], picked: 0, on: null },
+];
+
+// The waveform of the loaded video: heights of the bars, 3 wide, on a common line.
+const heights = [5.4, 4.8, 5.2, 5.7, 5.8, 3.6, 11.6, 3.6, 11.3, 17.5, 7.9, 7.6, 20.1, 20.3, 6.6, 18.8, 20.4, 14.3, 12.5, 8.9, 30, 34.6, 39.8, 9.7, 7.6, 14.1, 12.8, 14.4, 14.3, 13.1, 10.1, 12.9, 13.2, 8.6, 14.8, 14.8, 12.9, 12.5, 10.6, 13.7, 22, 22.3, 18.7, 13.9, 22.2, 10.4, 11.6, 11.6, 18.6, 16.7, 17.7, 14, 14.2, 15.7, 10.5, 16.6, 10.9, 15.2, 15.4, 18.8, 14.5, 7.4, 13.5, 10.7, 6, 12, 8.2, 5.9, 8.3, 10.6, 9.8, 3.6, 10.2, 10.8, 17.7, 4.3, 12.4, 7.6, 8.1, 4.6, 11.1, 16.4, 13.4, 6.6, 12.9, 6.5, 10.5, 15, 12.7, 3, 17.9, 3, 22, 11.9, 19.3, 10, 11.6, 14.6, 13.9, 13.5, 13.5, 12.9, 11.7, 11.6, 9.9];
+const bars = heights.map((height, i) => `M${(151.5 + (524 * i) / (heights.length - 1)).toFixed(2)} 638.5v${(3 - height).toFixed(1)}`).join('');
+---
+<svg class="Win" viewBox="0 0 944 731" role="img" aria-label={label} translate="no">
+  <defs>
+    <linearGradient id="win-yellow" x2="0" y2="1"><stop stop-color="#ffd378" /><stop offset="1" stop-color="#fbb843" /></linearGradient>
+    <linearGradient id="win-orange" x2="0" y2="1"><stop stop-color="#f98a68" /><stop offset="1" stop-color="#e9472a" /></linearGradient>
+    <linearGradient id="win-purple" x2="0" y2="1"><stop stop-color="#ab4db0" /><stop offset="1" stop-color="#87328f" /></linearGradient>
+    <clipPath id="win-played"><path d="M144 595h257v50H144z" /></clipPath>
+    <clipPath id="win-ahead"><path d="M401 595h282v50H401z" /></clipPath>
+  </defs>
+
+  <rect class="Win-window" width="944" height="731" rx="8" />
+  <rect x="14.6" y="19.9" width="5.2" height="8" rx="2.4" fill="url(#win-yellow)" />
+  <rect x="24.4" y="19.9" width="5.2" height="8" rx="2.4" fill="url(#win-purple)" />
+  <rect x="19.2" y="16.8" width="5.6" height="14.4" rx="2.6" fill="url(#win-orange)" />
+  <text class="Win-title" x="45.8" y="29">Voice Ready</text>
+  <text x="133.8" y="30">File</text>
+  <text x="183" y="30">Options</text>
+  <text x="260" y="30">Help</text>
+  <path class="Win-caption" d="M819 22.5h10M915.5 18.5l9 9M924.5 18.5l-9 9" />
+  <rect class="Win-caption" x="867.5" y="18.5" width="9" height="9" rx="1" />
+
+  <rect class="Win-card" x="16.5" y="52.5" width="911" height="127" rx="3.5" />
+  <text class="Win-file" x="471.5" y="93">art-society-vox-pop-105s.mp4</text>
+  <text class="Win-muted" x="471.5" y="115">Ready to process. Drop another file to replace it.</text>
+  <rect class="Win-button" x="424.5" y="130.5" width="95" height="31" rx="3.5" />
+  <text class="Win-label" x="471.8" y="151">Choose File</text>
+
+  {rows.map((row, i) => (
+    <g transform={`translate(0 ${i * rowHeight})`}>
+      <rect class="Win-card" x="16.5" y="186.5" width="911" height="57" rx="3.5" />
+      <text x="69" y="213">{row.name}</text>
+      <text class="Win-muted is-left" x="69" y="230">{row.text}</text>
+      {row.options.map((option, k) => {
+        const state = { 'is-picked': k === row.picked, 'is-off': row.on === false };
+        return (
+          <>
+            <circle class:list={['Win-radio', state]} cx={457 + 127 * k} cy="215" r={k === row.picked ? 10 : 9.5} />
+            {k === row.picked && <circle class="Win-dot" cx={457 + 127 * k} cy="215" r={row.on === false ? 6 : 5} />}
+            <text class:list={['Win-option', state]} x={475 + 127 * k} y="220">{option}</text>
+          </>
+        );
+      })}
+      {row.on !== null && <rect class:list={['Win-switch', { 'is-off': !row.on }]} x="859.5" y="205.5" width="39" height="19" rx="9.5" />}
+      {row.on !== null && <circle class:list={['Win-knob', { 'is-off': !row.on }]} cx={row.on ? 889 : 869} cy="215" r="6" />}
+    </g>
+  ))}
+
+  <path class="Win-icon" d="M33.6 209.4h9.7M48.7 209.4h3.6M33.6 220.6h3.7M42.7 220.6h9.6" />
+  <circle class="Win-icon" cx="46" cy="209.4" r="2.7" />
+  <circle class="Win-icon" cx="40" cy="220.6" r="2.7" />
+  <g transform={`translate(0 ${rowHeight})`}>
+    <path class="Win-icon" d="M34.7 211.7h2.4q.5 0 .9-.3l2.4-2.3q.9-.7.9.3v11.2q0 1-.9.3l-2.4-2.3q-.4-.3-.9-.3h-2.4q-1.1 0-1.1-1.1v-4.4q0-1.1 1.1-1.1zM44.8 211.8l6.4 6.6M51.2 211.8l-6.4 6.6" />
+  </g>
+  <g transform={`translate(0 ${2 * rowHeight})`}>
+    <rect class="Win-icon" x="39.7" y="205.5" width="6.6" height="12.7" rx="3.3" />
+    <path class="Win-icon" d="M36.5 214.4v.4a6.5 6.5 0 0 0 13 0v-.4M43 221.3v3.1" />
+  </g>
+  <g transform={`translate(0 ${3 * rowHeight})`}>
+    <path class="Win-icon" d="M33.5 214.6c0-5.2 4.3-9.1 9.5-9.1 5.3 0 9.3 4.2 9.3 9.8 0 5.5-2.3 9.2-6 9.2-2.9 0-4.7-2.1-4.7-5v-1.7c0-1.4-1-2.1-2.3-2.1-1.4 0-2.1 1.6-3.5 1.6-1.4 0-2.3-1.1-2.3-2.7z" />
+    <path class="Win-dots" d="M42.6 209.5h0M46.5 210.9h0M48.5 213.8h0M48.5 217.4h0M46 219.9h0" />
+  </g>
+  <g transform={`translate(0 ${4 * rowHeight})`}>
+    <path class="Win-icon" d="M34.7 211.7h2.4q.5 0 .9-.3l2.4-2.3q.9-.7.9.3v11.2q0 1-.9.3l-2.4-2.3q-.4-.3-.9-.3h-2.4q-1.1 0-1.1-1.1v-4.4q0-1.1 1.1-1.1zM43.7 211.6q2.8 3.4 0 6.8M46.4 209.4q4.6 5.6 0 11.2M48.9 206.8q7.2 8.2 0 16.4" />
+  </g>
+
+  <path class="Win-line" d="M0 587.5h944M0 674.5h944" />
+  <circle class="Win-play" cx="38" cy="631" r="21.5" />
+  <path class="Win-icon" d="M32.1 624.6v12.8q0 1.4 1.3.7l11.2-6.3q1.3-.8 0-1.6l-11.2-6.3q-1.3-.7-1.3.7z" />
+  <text x="75.5" y="629">0:50</text>
+  <text class="Win-muted is-left" x="75.8" y="646">1:45</text>
+  <path class="Win-ahead" clip-path="url(#win-ahead)" d={bars} />
+  <path class="Win-played" clip-path="url(#win-played)" d={bars} />
+  <path class="Win-ahead is-track" d="M401 652h280" />
+  <path class="Win-played is-track" d="M146 652h255" />
+  <circle class="Win-thumb" cx="401" cy="652" r="7" />
+  <circle class="Win-thumbDot" cx="401" cy="652" r="4.4" />
+
+  <rect class="Win-sides" x="699.5" y="613.5" width="228" height="35" rx="5.5" />
+  <rect class="Win-side" x="817.5" y="616.5" width="107" height="29" rx="3.5" />
+  <path class="Win-tick" d="M830.4 631.2l2.9 2.9 6.2-5.9" />
+  <text class="Win-label" x="762.3" y="636">Original</text>
+  <text class="Win-label" x="877" y="636">Enhanced</text>
+
+  <rect class="Win-button" x="699.5" y="687.5" width="124" height="31" rx="3.5" />
+  <text class="Win-label" x="761.4" y="708">Restore Defaults</text>
+  <rect class="Win-process" x="832" y="687" width="96" height="32" rx="4" />
+  <path class="Win-foot" d="M428 161.5h88M703 718.5h117M821 645.5h100" />
+  <path class="Win-foot is-process" d="M835 718.5h90" />
+  <text class="Win-label is-process" x="879.8" y="708">Process File</text>
+</svg>
+
+<style>
+  .Win {
+    --window: #f3f3f3; --card: #fbfbfb; --card-edge: #e5e5e5; --line: #e7e7e7; --button: #fefefe; --button-edge: #e6e6e6; --button-foot: #cecece; --process-foot: #043e6d; --sides: #e5e5e5; --sides-edge: #e5e5e5; --side: #fff; --side-edge: #d6d6d6;
+    --text: #171717; --muted: #5d5d5d; --off: #a0a0a0; --caption: #000; --accent: #0067c0; --on-accent: #fff; --tick: #003e92;
+    --radio: #f5f5f5; --radio-edge: #8c8c8c; --radio-off: #fbfbfb; --radio-off-edge: #c8c8c8; --picked-off: #c2c2c2; --switch-off: #f6f6f6; --knob-off: #5d5d5d;
+    --play: #fcfcfc; --play-edge: #ececec; --ahead: #868686; --thumb: #fff; --thumb-edge: #e6e6e6;
+  }
+  :global([data-appearance="dark"]) .Win {
+    --window: #1f1f1f; --card: #2b2b2b; --card-edge: #1d1d1d; --line: #323232; --button: rgba(255, 255, 255, 0.06); --button-edge: rgba(255, 255, 255, 0.02); --button-foot: transparent; --process-foot: #5fa0c1; --sides: #2a2a2a; --sides-edge: #2f2f2f; --side: #454545; --side-edge: #3b3b3b;
+    --text: #fff; --muted: #d2d2d2; --off: #7b7b7b; --caption: #fff; --accent: #4cc2ff; --on-accent: #000; --tick: #99ebff;
+    --radio: #282828; --radio-edge: #999; --radio-off: #2b2b2b; --radio-off-edge: #4c4c4c; --picked-off: #505050; --switch-off: #262626; --knob-off: #cfcfcf;
+    --play: #2e2e2e; --play-edge: #2b2b2b; --ahead: #999; --thumb: #454545; --thumb-edge: #303030;
+  }
+
+  .Win-window { fill: var(--window); }
+  .Win-card { fill: var(--card); stroke: var(--card-edge); }
+  .Win-button { fill: var(--button); stroke: var(--button-edge); }
+  .Win-process { fill: var(--accent); }
+  .Win-sides { fill: var(--sides); stroke: var(--sides-edge); }
+  .Win-side { fill: var(--side); stroke: var(--side-edge); }
+  .Win-foot { stroke: var(--button-foot); stroke-linecap: round; }
+  .Win-foot.is-process { stroke: var(--process-foot); }
+  .Win-line { stroke: var(--line); }
+
+  /* The spacing gives Inter the widths of the system font. */
+  .Win text { fill: var(--text); font-size: 13.5px; letter-spacing: -0.28px; }
+  .Win .Win-title { font-size: 11.6px; }
+  .Win .Win-file { font-size: 19.3px; font-weight: 600; letter-spacing: -0.36px; text-anchor: middle; }
+  .Win .Win-muted { fill: var(--muted); font-size: 11.6px; letter-spacing: -0.1px; text-anchor: middle; }
+  .Win .Win-muted.is-left { text-anchor: start; }
+  .Win .Win-label { text-anchor: middle; }
+  .Win .Win-label.is-process { fill: var(--on-accent); }
+  .Win .Win-option.is-off { fill: var(--off); }
+
+  .Win-caption { fill: none; stroke: var(--caption); }
+  .Win-icon { fill: none; stroke: var(--text); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+  .Win-dots { stroke: var(--text); stroke-width: 1.9; stroke-linecap: round; }
+  .Win-tick { fill: none; stroke: var(--tick); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+
+  .Win-radio { fill: var(--radio); stroke: var(--radio-edge); }
+  .Win-radio.is-off { fill: var(--radio-off); stroke: var(--radio-off-edge); }
+  .Win-radio.is-picked { fill: var(--accent); stroke: none; }
+  .Win-radio.is-picked.is-off { fill: var(--picked-off); }
+  .Win-dot { fill: var(--on-accent); }
+  .Win-switch { fill: var(--accent); stroke: var(--accent); }
+  .Win-switch.is-off { fill: var(--switch-off); stroke: var(--radio-edge); }
+  .Win-knob { fill: var(--on-accent); }
+  .Win-knob.is-off { fill: var(--knob-off); }
+
+  .Win-play { fill: var(--play); stroke: var(--play-edge); }
+  .Win-ahead, .Win-played { fill: none; stroke: var(--ahead); stroke-width: 3; stroke-linecap: round; }
+  .Win-played { stroke: var(--accent); }
+  .Win-ahead.is-track, .Win-played.is-track { stroke-width: 4; }
+  .Win-thumb { fill: var(--thumb); stroke: var(--thumb-edge); }
+  .Win-thumbDot { fill: var(--accent); }
+</style>

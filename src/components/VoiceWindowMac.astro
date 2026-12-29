@@ -1,0 +1,168 @@
+---
+// The Mac window, in points: half a pixel of the real window on a Retina screen.
+interface Props { label: string; }
+const { label } = Astro.props;
+
+const rowHeight = 53;
+const rows = [
+  { name: 'Noise Reduction', text: 'Reduces background noise with deep learning.', options: ['Light', 'Medium', 'Strong'], picked: 1, on: true },
+  { name: 'Quiet Parts Cleanup', text: 'Reduces noise in pauses or quiet sections.', options: ['Light', 'Medium', 'Strong'], picked: 0, on: true },
+  { name: 'Voice Balance', text: 'Keeps speech more even and controlled.', options: ['Light', 'Medium', 'Strong'], picked: 0, on: true },
+  { name: 'Voice Tone', text: 'Adjusts the tone of your voice.', options: ['Clarity', 'Warm', 'Broadcast'], picked: 1, on: false },
+  { name: 'Final Volume', text: 'Sets the final output loudness.', options: ['Broadcast', 'Podcast', 'YouTube'], picked: 0, on: null },
+];
+
+// The waveform of the loaded video: heights of the bars, 3 wide, on a common line.
+const heights = [3, 3, 3, 7.6, 7.3, 14.4, 12.6, 21.2, 17.9, 20, 10.9, 38.7, 39.7, 6.3, 15.1, 15.9, 14, 12.8, 9.9, 18.1, 12.8, 11.8, 27, 23.2, 20.8, 11.1, 17.7, 17.8, 16.9, 16.8, 16.1, 15.1, 20.2, 12.1, 14.3, 6.7, 11.7, 5.9, 11.9, 4, 12.2, 10.5, 9.8, 6.5, 13.5, 13.7, 9.8, 7.8, 18.6, 7, 11.4, 18.9, 16.4, 14.9, 13.8, 17.3, 12, 10.7];
+const bars = heights.map((height, i) => `M${(163.5 + (289 * i) / (heights.length - 1)).toFixed(2)} 515.5v${(3 - height).toFixed(1)}`).join('');
+const lights = [['red', 16], ['yellow', 39], ['green', 62]] as const;
+---
+<svg class="Mac" viewBox="0 0 700 606" role="img" aria-label={label} translate="no">
+  <defs>
+    {lights.map(([color]) => (
+      <linearGradient id={`mac-${color}`} x2="0" y2="1"><stop class={`Mac-${color}Top`} /><stop class={`Mac-${color}Bottom`} offset="1" /></linearGradient>
+    ))}
+    <linearGradient id="mac-rim" x2="0" y2="1"><stop class="Mac-rimEnd" /><stop class="Mac-rimMiddle" offset="0.5" /><stop class="Mac-rimEnd" offset="1" /></linearGradient>
+    <clipPath id="mac-played"><path d="M150 470h151v50H150z" /></clipPath>
+    <clipPath id="mac-ahead"><path d="M301 470h165v50H301z" /></clipPath>
+  </defs>
+
+  <rect class="Mac-window" width="700" height="606" rx="15" />
+  <rect class="Mac-edge" x="0.25" y="0.25" width="699.5" height="605.5" rx="14.75" />
+  {lights.map(([color, x]) => <circle class="Mac-light" cx={x} cy="16" r="6.75" fill={`url(#mac-${color})`} />)}
+  <text class="Mac-title" x="84.2" y="21">Voice Ready</text>
+
+  <rect class="Mac-card" x="20" y="52" width="660" height="117.5" rx="12" />
+  <text class="Mac-file" x="350.2" y="88.1">art-society-vox-pop-105s.mp4</text>
+  <text class="Mac-ready" x="350" y="110.4">Ready to process. Drop another file to replace it.</text>
+  <rect class="Mac-control" x="298" y="125.5" width="105" height="24" rx="6" />
+  <text class="Mac-label" x="350" y="142.4">Choose File…</text>
+
+  <rect class="Mac-card" x="20" y="179.5" width="660" height="264" rx="12" />
+  {rows.map((row, i) => (
+    <g transform={`translate(0 ${i * rowHeight})`}>
+      {i > 0 && <path class="Mac-separator" d="M30 179h640" />}
+      <text class="Mac-name" x="64" y="202.4">{row.name}</text>
+      <text class="Mac-text" x="64" y="218.4">{row.text}</text>
+      <rect class="Mac-control" x="352" y="193.5" width="260" height="24" rx="6" />
+      <rect class:list={['Mac-picked', { 'is-off': row.on === false }]} x={352 + 86.6 * row.picked} y="193.5" width="86.8" height="24" rx="6" />
+      {row.picked === 0 && <path class="Mac-divider" d="M526 198.5v14" />}
+      {row.options.map((option, k) => (
+        <text class:list={['Mac-label', { 'is-picked': k === row.picked, 'is-off': row.on === false }]} x={395.3 + 86.75 * k} y="210.4">{option}</text>
+      ))}
+      {row.on !== null && <rect class:list={['Mac-switch', { 'is-off': !row.on }]} x="634" y="197.5" width="36" height="16" rx="8" />}
+      {row.on !== null && <rect class:list={['Mac-knob', { 'is-off': !row.on }]} x={row.on ? 647.5 : 635.5} y="199" width="21" height="13" rx="6.5" />}
+    </g>
+  ))}
+
+  <path class="Mac-icon" d="M36.5 197.05v1.85M38.5 194.5v7M40.8 192v12.4M42.95 195.15v5.75M45 193.45v4.6M47.2 196.6v.2" />
+  <circle class="Mac-badge" cx="47.7" cy="201.35" r="3.25" />
+  <path class="Mac-minus" d="M45.7 201.4h4" />
+  <g transform={`translate(0 ${rowHeight})`}>
+    <path class="Mac-icon" d="M36.8 192.6l11.3 11.2M38 196v3.4q0 .5.5.5h2.4q.4 0 .7.3l3.2 2.8M41.4 195.3l2.9-2.6q.6-.5.6.3v5.7" />
+  </g>
+  <g transform={`translate(0 ${2 * rowHeight})`}>
+    <rect class="Mac-icon" x="40.1" y="191.4" width="3.9" height="8.1" rx="1.95" />
+    <path class="Mac-icon" d="M38 196.2v1.4a4.08 4.08 0 0 0 8.16 0v-1.4M42.08 201.7v2.3M39.1 204h6" />
+  </g>
+  <g transform={`translate(0 ${3 * rowHeight})`}>
+    <path class="Mac-icon" d="M36 194.2h11.9M36 198.1h11.9M36 202h11.9" />
+    {[[42.55, 193.05], [38.15, 196.95], [42.55, 200.85]].map(([x, y]) => <rect class="Mac-icon Mac-slot" x={x} y={y} width="3.1" height="2.3" rx="1.15" />)}
+  </g>
+  <g transform={`translate(0 ${4 * rowHeight})`}>
+    <path class="Mac-icon" d="M34.7 195.7h2q.4 0 .7-.3l2.9-2.7q.55-.4.55.3v9.8q0 .7-.55.3l-2.9-2.7q-.3-.3-.7-.3h-2q-.7 0-.7-.7V196.4q0-.7.7-.7zM43.7 195.4q1.8 2.4 0 4.8M45.9 193.8q3 4 0 8M48.3 192.1q4 5.7 0 11.4" />
+  </g>
+
+  <path class="Mac-line" d="M0 464.5h700M0 545.5h700" />
+  <circle class="Mac-play" cx="44" cy="505" r="24.25" stroke="url(#mac-rim)" />
+  <path class="Mac-triangle" d="M39.5 499v12l10.5-6z" />
+  <text class="Mac-clock" x="84" y="503.2">0:50</text>
+  <text class="Mac-duration" x="84" y="517.4">1:45</text>
+  <path class="Mac-ahead" clip-path="url(#mac-ahead)" d={bars} />
+  <path class="Mac-played" clip-path="url(#mac-played)" d={bars} />
+  <rect class="Mac-track" x="152" y="522" width="312" height="6" rx="3" />
+  <path class="Mac-played is-track" d="M155 525h146" />
+  <rect class="Mac-shadow" x="288.5" y="516" width="25" height="21" rx="10.5" />
+  <rect class="Mac-shadow" x="290" y="517" width="22" height="18" rx="9" />
+  <rect class="Mac-thumb" x="291" y="517" width="20" height="16" rx="8" />
+
+  <rect class="Mac-side" x="512" y="493" width="168" height="24" rx="6" />
+  <rect class="Mac-picked" x="596" y="493" width="84" height="24" rx="6" />
+  <text class="Mac-label" x="553.8" y="509.9">Original</text>
+  <text class="Mac-label is-picked" x="638" y="509.9">Enhanced</text>
+
+  <rect class="Mac-side" x="436" y="562" width="128.5" height="28" rx="14" />
+  <text class="Mac-label" x="500.4" y="580.9">Restore Defaults</text>
+  <rect class="Mac-picked" x="572.5" y="562" width="111.5" height="28" rx="14" />
+  <text class="Mac-label is-picked" x="628.2" y="580.9">Process File…</text>
+</svg>
+
+<style>
+  .Mac {
+    --window: #fff; --edge: #fff; --card: #f7f7f7; --line: #e7e7e7; --separator: #ebebeb; --control: #e5e5e5; --side: #ebebeb; --divider: #afafaf;
+    --text: #232323; --muted: #7c7c7c; --title: #474747; --off: #a6a6a6; --accent: #3478f5; --accent-off: #6795e7; --on-accent: #fff; --on-accent-off: #b3caf3;
+    --switch-off: #d9d9d9; --knob: #fff; --knob-off: #fff; --thumb: #fff; --track: #e6e6e6; --ahead: #bdbdbd; --shadow: rgba(0, 0, 0, 0.035);
+    --play: #fcfcfc; --triangle: #000; --rim-end: #ececec; --rim-middle: #b8b8b8; --light-rim: rgba(40, 10, 0, 0.42);
+    --red-top: #e8766b; --red-bottom: #ec968c; --yellow-top: #f2bd52; --yellow-bottom: #f6d868; --green-top: #7bc94a; --green-bottom: #a9dc88;
+  }
+  :global([data-appearance="dark"]) .Mac {
+    --window: #1d1d1d; --edge: #343434; --card: #242424; --line: #323232; --separator: #2f2f2f; --control: #343434; --side: #303030; --divider: #666;
+    --text: #e2e2e2; --muted: #9f9f9f; --title: #9e9e9e; --off: #6a6a6a; --accent: #397bf6; --accent-off: #3c67bd; --on-accent: #fff; --on-accent-off: #98b7f3;
+    --switch-off: #393939; --knob: #e1e9fb; --knob-off: #e0e0e0; --thumb: #ddd; --track: #323232; --ahead: #555; --shadow: rgba(0, 0, 0, 0.06);
+    --play: #3b3b3c; --triangle: #fff; --rim-end: #545454; --rim-middle: #0c0c0c; --light-rim: rgba(255, 225, 215, 0.42);
+    --red-top: #e26a5e; --red-bottom: #de6e60; --yellow-top: #f3bf0a; --yellow-bottom: #f7c42c; --green-top: #4fb804; --green-bottom: #64bd2c;
+  }
+
+  .Mac-window { fill: var(--window); }
+  .Mac-edge { fill: none; stroke: var(--edge); stroke-width: 0.5; }
+  .Mac-card { fill: var(--card); }
+  .Mac-control { fill: var(--control); }
+  .Mac-side { fill: var(--side); }
+  .Mac-picked { fill: var(--accent); }
+  .Mac-picked.is-off { fill: var(--accent-off); }
+  .Mac-line { stroke: var(--line); }
+  .Mac-separator { stroke: var(--separator); }
+  .Mac-divider { stroke: var(--divider); }
+
+  .Mac-light { stroke: var(--light-rim); stroke-width: 0.5; }
+  .Mac-redTop { stop-color: var(--red-top); }
+  .Mac-redBottom { stop-color: var(--red-bottom); }
+  .Mac-yellowTop { stop-color: var(--yellow-top); }
+  .Mac-yellowBottom { stop-color: var(--yellow-bottom); }
+  .Mac-greenTop { stop-color: var(--green-top); }
+  .Mac-greenBottom { stop-color: var(--green-bottom); }
+
+  /* The weights and spacing give Inter the color and widths of the system font. */
+  .Mac text { fill: var(--text); font-size: 12.7px; font-weight: 440; letter-spacing: 0.01px; }
+  .Mac .Mac-title { fill: var(--title); font-weight: 650; letter-spacing: 0.24px; }
+  .Mac .Mac-file { font-size: 16.8px; font-weight: 700; letter-spacing: 0; text-anchor: middle; }
+  .Mac .Mac-ready { fill: var(--muted); font-size: 11.75px; letter-spacing: 0.08px; text-anchor: middle; }
+  .Mac .Mac-text { fill: var(--muted); font-size: 10.85px; letter-spacing: 0.08px; }
+  .Mac .Mac-duration { fill: var(--muted); font-size: 9.7px; font-variant-numeric: tabular-nums; }
+  .Mac .Mac-clock { font-variant-numeric: tabular-nums; }
+  .Mac .Mac-label { text-anchor: middle; }
+  .Mac .Mac-label.is-off { fill: var(--off); }
+  .Mac .Mac-label.is-picked { fill: var(--on-accent); }
+  .Mac .Mac-label.is-picked.is-off { fill: var(--on-accent-off); }
+
+  .Mac-switch { fill: var(--accent); }
+  .Mac-switch.is-off { fill: var(--switch-off); }
+  .Mac-knob { fill: var(--knob); }
+  .Mac-knob.is-off { fill: var(--knob-off); }
+
+  .Mac-icon { fill: none; stroke: var(--text); stroke-linecap: round; stroke-linejoin: round; }
+  .Mac-icon.Mac-slot { fill: var(--card); stroke-width: 0.85; }
+  .Mac-badge { fill: var(--text); }
+  .Mac-minus { stroke: var(--card); stroke-width: 0.9; }
+
+  .Mac-play { fill: var(--play); stroke-width: 0.5; }
+  .Mac-rimEnd { stop-color: var(--rim-end); }
+  .Mac-rimMiddle { stop-color: var(--rim-middle); }
+  .Mac-triangle { fill: var(--triangle); stroke: var(--triangle); stroke-width: 1.9; stroke-linejoin: round; }
+  .Mac-ahead, .Mac-played { fill: none; stroke: var(--ahead); stroke-width: 3; stroke-linecap: round; }
+  .Mac-played { stroke: var(--accent); }
+  .Mac-played.is-track { stroke-width: 6; }
+  .Mac-track { fill: var(--track); }
+  .Mac-shadow { fill: var(--shadow); }
+  .Mac-thumb { fill: var(--thumb); }
+</style>
