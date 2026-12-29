@@ -3,19 +3,109 @@ import { localize } from '../i18n/index.js';
 import VoiceWindowMac from './VoiceWindowMac.astro';
 import VoiceWindowWindows from './VoiceWindowWindows.astro';
 
-// The Voice Ready window, drawn as SVG with the font of the site.
+// The Voice Ready window, drawn as SVG with the font of the site. A click enlarges it over the page.
 interface Props { system: 'mac' | 'windows'; }
 const { system } = Astro.props;
 const { t } = localize(Astro.url);
 ---
-<div class="VoiceWindow">
-  {system === 'mac' ? <VoiceWindowMac label={t.voice.macAlt} /> : <VoiceWindowWindows label={t.voice.windowsAlt} />}
+<div class={`VoiceWindow VoiceWindow--${system}`}>
+  <div class="VoiceWindow-stage" popover="manual">
+    <button class="VoiceWindow-picture" type="button" aria-expanded="false">
+      {system === 'mac' ? <VoiceWindowMac label={t.voice.macAlt} /> : <VoiceWindowWindows label={t.voice.windowsAlt} />}
+    </button>
+  </div>
 </div>
 
 <style>
-  .VoiceWindow { width: 100%; filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.45)) drop-shadow(0 22px 34px rgba(0, 0, 0, 0.2)); }
-  .VoiceWindow > :global(svg) { display: block; width: 100%; height: auto; text-rendering: geometricPrecision; user-select: none; }
+  /* Keeps the place of the picture in the page while that is enlarged. */
+  .VoiceWindow { width: 100%; aspect-ratio: var(--ratio); }
+  .VoiceWindow--mac { --ratio: 700 / 606; --corner: 2.2%; }
+  .VoiceWindow--windows { --ratio: 944 / 731; --corner: 0.9%; }
+
+  /* In the page, the stage is a plain box. Enlarged, it covers the screen, above everything else. */
+  .VoiceWindow-stage { position: static; display: block; width: auto; height: auto; margin: 0; padding: 0; overflow: visible; border: 0; background: transparent; color: inherit; }
+  .VoiceWindow-stage:popover-open { position: fixed; inset: 0; display: grid; place-items: center; width: 100%; height: 100%; cursor: zoom-in; touch-action: pinch-zoom; transition: background-color 0.5s ease; }
+  .VoiceWindow-stage.is-zoomed { background: rgba(244, 244, 244, 0.94); cursor: zoom-out; }
+
+  /* The shadow grows with the picture, so that both ends of the animation look the same as the page. */
+  .VoiceWindow-picture {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--corner);
+    background: none;
+    font: inherit; /* buttons don't take the font of the page by themselves */
+    cursor: inherit;
+    filter:
+      drop-shadow(0 0 calc(1px * var(--zoom, 1)) rgba(0, 0, 0, 0.45))
+      drop-shadow(0 calc(22px * var(--zoom, 1)) calc(34px * var(--zoom, 1)) rgba(0, 0, 0, 0.2));
+  }
+  .VoiceWindow-stage:not(:popover-open) { cursor: zoom-in; }
+  .VoiceWindow-picture:focus-visible { outline: 2px solid #111; outline-offset: 4px; }
+
+  /* Laid out at its large size, and moved back to its place in the page until .is-zoomed. */
+  .VoiceWindow-stage:popover-open .VoiceWindow-picture {
+    --margin: clamp(12px, 3vw, 48px);
+    width: min(100vw - 2 * var(--margin), (100dvh - 2 * var(--margin)) * var(--ratio));
+    transform: var(--in-page);
+    transition: transform 0.55s cubic-bezier(0.3, 0.8, 0.2, 1);
+  }
+  .VoiceWindow-stage.is-zoomed .VoiceWindow-picture { transform: none; }
+
+  .VoiceWindow :global(svg) { display: block; width: 100%; height: auto; text-rendering: geometricPrecision; user-select: none; }
   /* Every shape has its own color, so that all of them fade together. */
   .VoiceWindow :global(svg *) { transition: fill 0.35s ease, stroke 0.35s ease, stop-color 0.35s ease; }
-  @media (prefers-reduced-motion: reduce) { .VoiceWindow :global(svg *) { transition: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .VoiceWindow-stage:popover-open, .VoiceWindow-stage:popover-open .VoiceWindow-picture, .VoiceWindow :global(svg *) { transition: none; }
+  }
 </style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.VoiceWindow').forEach((place) => {
+    const stage = place.querySelector<HTMLElement>('.VoiceWindow-stage')!;
+    const picture = place.querySelector<HTMLElement>('.VoiceWindow-picture')!;
+    const isZoomed = () => stage.classList.contains('is-zoomed');
+
+    // Both are centered: the picture on the screen, the target in its place in the page.
+    const measure = () => {
+      const { left, top, width, height } = place.getBoundingClientRect();
+      const zoom = parseFloat(getComputedStyle(picture).width) / width;
+      const x = left + width / 2 - stage.clientWidth / 2;
+      const y = top + height / 2 - stage.clientHeight / 2;
+      picture.style.setProperty('--zoom', String(zoom));
+      picture.style.setProperty('--in-page', `translate(${x}px, ${y}px) scale(${1 / zoom})`);
+    };
+
+    const enlarge = () => {
+      // Still on its way back: it turns around from where it is.
+      if (!stage.matches(':popover-open')) {
+        stage.showPopover();
+        picture.style.transition = 'none';
+        measure();
+        picture.getBoundingClientRect(); // starts the animation in the page
+        picture.style.transition = '';
+      }
+      stage.classList.add('is-zoomed');
+      picture.setAttribute('aria-expanded', 'true');
+    };
+
+    const putBack = async () => {
+      measure(); // the page may have moved
+      stage.classList.remove('is-zoomed');
+      picture.setAttribute('aria-expanded', 'false');
+      await Promise.allSettled(picture.getAnimations().map((animation) => animation.finished));
+      if (isZoomed() || !stage.matches(':popover-open')) return;
+      stage.hidePopover();
+      picture.removeAttribute('style');
+    };
+
+    stage.addEventListener('click', () => (isZoomed() ? putBack() : enlarge()));
+    stage.addEventListener('wheel', (event) => {
+      if (stage.matches(':popover-open') && !event.ctrlKey) event.preventDefault(); // the page stays, zooming works
+    }, { passive: false });
+    stage.addEventListener('focusout', (event) => { if (isZoomed() && event.relatedTarget) putBack(); });
+    addEventListener('keydown', (event) => { if (event.key === 'Escape' && isZoomed()) putBack(); });
+  });
+</script>
