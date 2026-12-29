@@ -19,6 +19,20 @@ const iconAlt = (name) => t.home.iconAlt.replace('{name}', name);
       <p>{t.home.intro}</p>
     </section>
 
+    <section class="VoiceSection">
+      <div class="VoiceSection-inner">
+        <MicrophoneTurn />
+        <div class="Product VoiceSection-text">
+          <img class="Product-icon" src="/images/voice-ready-icon.png" alt={iconAlt('Voice Ready')} />
+          <h2 class="Product-name">Voice Ready</h2>
+          <p class="Product-line">{t.voice.heading.join(' ')}</p>
+          <div class="Actions Product-actions">
+            <a class="Button Button--white" href={links.voiceReady} data-goatcounter-click="voice-ready-learn-home">{t.learnMore}</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="BudgetSection">
       <div class="Product Product--center">
         <img class="Product-icon" src="/images/budget-warden-icon.svg" alt={iconAlt('Budget Warden')} />
@@ -31,20 +45,6 @@ const iconAlt = (name) => t.home.iconAlt.replace('{name}', name);
       <div class="BudgetSection-window">
         <BudgetWindow />
         <div class="BudgetSection-switch"><AppearanceSwitch /></div>
-      </div>
-    </section>
-
-    <section class="VoiceSection">
-      <div class="VoiceSection-inner">
-        <MicrophoneTurn />
-        <div class="Product VoiceSection-text">
-          <img class="Product-icon" src="/images/voice-ready-icon.png" alt={iconAlt('Voice Ready')} />
-          <h2 class="Product-name">Voice Ready</h2>
-          <p class="Product-line">{t.voice.heading.join(' ')}</p>
-          <div class="Actions Product-actions">
-            <a class="Button Button--white" href={links.voiceReady} data-goatcounter-click="voice-ready-learn-home">{t.learnMore}</a>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -76,10 +76,6 @@ const iconAlt = (name) => t.home.iconAlt.replace('{name}', name);
   .Product-line { margin: 0; color: #555; font-size: clamp(20px, 2vw, 28px); line-height: 1.25; letter-spacing: -0.02em; }
   .Product-actions { margin-top: 6px; }
 
-  .BudgetSection { overflow: hidden; padding: clamp(56px, 6vw, 88px) 24px clamp(40px, 4vw, 60px); background: #f4f4f4; }
-  .BudgetSection-window { max-width: 1152px; margin: clamp(40px, 4.5vw, 64px) auto 0; }
-  .BudgetSection-switch { margin-top: clamp(20px, 2.6vw, 36px); }
-
   /* The microphone hangs from the top edge. */
   .VoiceSection { padding: 0 24px clamp(64px, 6vw, 96px); background: #1d1f25; color: #fff; }
   .VoiceSection-inner { display: grid; gap: clamp(32px, 7vw, 104px); max-width: 1320px; margin: 0 auto; }
@@ -88,6 +84,10 @@ const iconAlt = (name) => t.home.iconAlt.replace('{name}', name);
     .VoiceSection-inner { grid-template-columns: minmax(0, 11fr) minmax(0, 10fr); align-items: center; }
     .VoiceSection-text { padding-top: clamp(64px, 6vw, 96px); }
   }
+
+  .BudgetSection { overflow: hidden; padding: clamp(56px, 6vw, 88px) 24px clamp(40px, 4vw, 60px); background: #f4f4f4; }
+  .BudgetSection-window { max-width: 1152px; margin: clamp(40px, 4.5vw, 64px) auto 0; }
+  .BudgetSection-switch { margin-top: clamp(20px, 2.6vw, 36px); }
 
   .EsvgSection { display: flex; flex-wrap: wrap; align-items: center; overflow: hidden; background: #fff; }
   .EsvgSection-text { flex: 1 1 340px; box-sizing: border-box; min-width: 0; padding: clamp(64px, 6vw, 88px) 24px clamp(48px, 6vw, 88px) max(24px, calc((100vw - 1152px) / 2)); }
